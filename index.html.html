@@ -1,0 +1,2287 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Garde le Contrôle & SOS Amie – Smartphone 9:16</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chargement de la police Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Chargement de FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chargement de Tone.js pour les effets sonores doux -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        /* Variables CSS dynamiques pour les thèmes */
+        :root {
+            --bg-outer: #030712;
+            --bg-card: #0f172a;
+            --bg-panel: #1e293b;
+            --accent-color: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.25);
+            --accent-border: rgba(56, 189, 248, 0.45);
+        }
+
+        body.theme-level-2 {
+            --bg-card: #22060b;
+            --bg-panel: #360911;
+            --accent-color: #ef4444;
+            --accent-glow: rgba(239, 68, 68, 0.35);
+            --accent-border: rgba(248, 113, 113, 0.55);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-outer);
+            background-image: radial-gradient(circle at 50% 20%, #111827 0%, #030712 100%);
+            color: #f8fafc;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Format Smartphone Portrait 9:16 (16:9 vertical) */
+        .phone-frame {
+            width: 100vw;
+            height: 100dvh;
+            background-color: var(--bg-card);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.6s ease, box-shadow 0.6s ease, border-color 0.6s ease;
+        }
+
+        /* Sur tablette / ordinateur : châssis smartphone 9:16 centré */
+        @media (min-width: 520px) {
+            body {
+                padding: 12px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                min-height: 100dvh;
+            }
+            .phone-frame {
+                height: min(94dvh, 860px);
+                width: auto;
+                aspect-ratio: 9 / 16;
+                max-width: 96vw;
+                border-radius: 2.6rem;
+                border: 5px solid #1e293b;
+                box-shadow: 0 30px 80px -15px rgba(0, 0, 0, 0.95), 0 0 45px -10px var(--accent-glow);
+            }
+        }
+
+        /* Fond d'écran d'accueil smartphone */
+        .home-wallpaper {
+            background: radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.28) 0%, transparent 45%),
+                        radial-gradient(circle at 85% 75%, rgba(16, 185, 129, 0.25) 0%, transparent 50%),
+                        linear-gradient(160deg, #090d16 0%, #131c31 52%, #0b1322 100%);
+        }
+
+        /* Fond style WhatsApp authentique */
+        .whatsapp-wallpaper {
+            background-color: #ECE5DD;
+            background-image: radial-gradient(#d5ccc2 1px, transparent 1px),
+                              radial-gradient(#dcd3c9 1px, #ECE5DD 1px);
+            background-size: 24px 24px;
+            background-position: 0 0, 12px 12px;
+        }
+
+        /* Bulles de discussion style WhatsApp */
+        .wa-bubble-lea {
+            background-color: #ffffff;
+            color: #111b21;
+            border-radius: 0 14px 14px 14px;
+            box-shadow: 0 1px 2px rgba(11, 20, 26, 0.14);
+            position: relative;
+        }
+
+        .wa-bubble-lea::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -7px;
+            width: 0;
+            height: 0;
+            border-top: 8px solid #ffffff;
+            border-left: 8px solid transparent;
+        }
+
+        .wa-bubble-me {
+            background-color: #DCF8C6;
+            color: #111b21;
+            border-radius: 14px 0 14px 14px;
+            box-shadow: 0 1px 2px rgba(11, 20, 26, 0.14);
+            position: relative;
+        }
+
+        .wa-bubble-me::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: -7px;
+            width: 0;
+            height: 0;
+            border-top: 8px solid #DCF8C6;
+            border-right: 8px solid transparent;
+        }
+
+        /* Boutons de choix empilés à droite (blueprint 2_2) */
+        .wa-choice-btn {
+            background-color: #ffffff;
+            color: #111b21;
+            border: 1.5px solid #25D366;
+            border-radius: 16px 4px 16px 16px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .wa-choice-btn:hover {
+            background-color: #f0fdf4;
+            transform: translateX(-3px);
+            box-shadow: 0 5px 14px rgba(37, 211, 102, 0.22);
+        }
+
+        .wa-choice-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* Animations et transitions */
+        .panel-surface {
+            background-color: var(--bg-panel);
+            transition: background-color 0.6s ease, border-color 0.6s ease;
+        }
+
+        .level-pill-slider {
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.4s ease;
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-msg {
+            animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px) rotate(-2deg); }
+            40%, 80% { transform: translateX(8px) rotate(2deg); }
+        }
+
+        .animate-shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        #padlock-shackle-screen2 {
+            transform-origin: 155px 125px;
+            transition: transform 1.1s cubic-bezier(0.34, 1.56, 0.64, 1), stroke 0.6s ease;
+        }
+
+        .shackle-unlocked {
+            transform: translateY(-28px) rotate(32deg) !important;
+            stroke: #10b981 !important;
+        }
+
+        .enigma-btn {
+            background-color: var(--bg-panel);
+            border-color: var(--accent-border);
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px -5px rgba(0, 0, 0, 0.55);
+        }
+
+        .enigma-btn:active {
+            transform: scale(0.95);
+        }
+
+        .enigma-solved {
+            border-color: #10b981 !important;
+            background: linear-gradient(145deg, rgba(16, 185, 129, 0.25), rgba(6, 78, 59, 0.55)) !important;
+        }
+
+        .view-hidden {
+            display: none !important;
+        }
+
+        /* Barre de défilement fine */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+
+        /* Particules de célébration */
+        .confetti-piece {
+            position: absolute;
+            width: 9px;
+            height: 9px;
+            border-radius: 2px;
+            pointer-events: none;
+            animation: confettiFall 2.4s ease-out forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) rotate(720deg) scale(0.3); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =========================================================================
+         CHÂSSIS SMARTPHONE PORTRAIT 9:16 (16:9 VERTICAL)
+    ========================================================================== -->
+    <main id="phone-shell" class="phone-frame">
+
+        <!-- BARRE DE STATUT SMARTPHONE RÉALISTE (PERMANENTE) -->
+        <div id="phone-status-bar" class="h-7 px-5 bg-black/50 backdrop-blur-md text-white text-[11px] font-semibold flex items-center justify-between shrink-0 z-30">
+            <span id="status-clock" class="tracking-tight font-bold">16:24</span>
+            <!-- Encoche caméra discrète sur grand écran -->
+            <div class="hidden sm:block w-20 h-3.5 bg-black rounded-full border border-white/10"></div>
+            <div class="flex items-center gap-1.5 text-[10px]">
+                <span class="font-bold tracking-tighter">5G</span>
+                <i class="fa-solid fa-wifi"></i>
+                <i class="fa-solid fa-battery-three-quarters text-emerald-400"></i>
+            </div>
+        </div>
+
+        <!-- =====================================================================
+             VUE 0 : PAGE D'ACCUEIL – FAUX TÉLÉPHONE (BLUE PRINT.PNG)
+        ====================================================================== -->
+        <section id="view-home" class="home-wallpaper flex-1 flex flex-col justify-between p-5 relative overflow-y-auto">
+            
+            <!-- Horloge & Date grand format écran d'accueil -->
+            <div class="text-center mt-2">
+                <div id="home-big-clock" class="text-4xl font-black tracking-tight text-white drop-shadow">16:24</div>
+                <div class="text-xs font-medium text-sky-300/90 mt-0.5">Ton espace prévention & réflexes numériques</div>
+            </div>
+
+            <!-- Aperçus de notifications interactives -->
+            <div class="space-y-2.5 my-3">
+                <!-- Notification 1 : Escape Game -->
+                <button type="button" onclick="launchApp('escape')" class="w-full text-left bg-slate-900/80 hover:bg-slate-900/95 backdrop-blur-md border border-sky-400/35 rounded-2xl p-3 shadow-lg transition active:scale-[0.98] cursor-pointer">
+                    <div class="flex items-center justify-between text-[10px] text-sky-400 font-bold uppercase tracking-wider mb-1">
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-shield-halved"></i> Alerte Sécurité</span>
+                        <span class="text-slate-400 font-normal">maintenant</span>
+                    </div>
+                    <p class="text-xs text-slate-100 leading-snug">
+                        Ton compte social a été compromis ! Résous les énigmes pour reprendre le contrôle.
+                    </p>
+                </button>
+
+                <!-- Notification 2 : Message de Léa -->
+                <button type="button" onclick="launchApp('sos')" class="w-full text-left bg-slate-900/80 hover:bg-slate-900/95 backdrop-blur-md border border-emerald-400/40 rounded-2xl p-3 shadow-lg transition active:scale-[0.98] cursor-pointer">
+                    <div class="flex items-center justify-between text-[10px] text-emerald-400 font-bold uppercase tracking-wider mb-1">
+                        <span class="flex items-center gap-1.5"><i class="fa-brands fa-whatsapp text-xs"></i> Léa • Messages</span>
+                        <span class="text-slate-400 font-normal">à l'instant</span>
+                    </div>
+                    <p class="text-xs text-slate-100 leading-snug">
+                        « Salut… J’ai trop besoin de te parler là. T’es dispo ? »
+                    </p>
+                </button>
+            </div>
+
+            <!-- LES DEUX GRANDES ICÔNES CIRCULAIRES D'APPLICATIONS (SELON BLUE PRINT.PNG) -->
+            <div class="my-auto py-3">
+                <p class="text-center text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-4">
+                    Choisis ton application
+                </p>
+
+                <div class="grid grid-cols-2 gap-4 place-items-center px-2">
+                    <!-- Cercle gauche : Escape Game -->
+                    <button type="button" onclick="launchApp('escape')" class="group flex flex-col items-center gap-2.5 focus:outline-none cursor-pointer">
+                        <div class="w-24 h-24 rounded-full bg-gradient-to-br from-sky-500 to-indigo-700 border-2 border-sky-300/60 shadow-[0_12px_30px_rgba(14,165,233,0.4)] flex items-center justify-center relative group-hover:scale-105 group-active:scale-95 transition-transform">
+                            <i class="fa-solid fa-user-lock text-3xl text-white drop-shadow"></i>
+                            <span class="absolute -bottom-1 px-2 py-0.5 rounded-full bg-slate-950 border border-sky-400/50 text-[9px] font-extrabold text-sky-300">
+                                2 Niveaux
+                            </span>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-xs font-extrabold text-white">Escape Game</div>
+                            <div class="text-[10px] text-slate-400">Garde le contrôle</div>
+                        </div>
+                    </button>
+
+                    <!-- Cercle droit : SOS Amie (style WhatsApp avec badge rouge 1) -->
+                    <button type="button" onclick="launchApp('sos')" class="group flex flex-col items-center gap-2.5 focus:outline-none cursor-pointer">
+                        <div class="w-24 h-24 rounded-full bg-gradient-to-br from-[#25D366] to-[#075E54] border-2 border-emerald-200/70 shadow-[0_12px_30px_rgba(37,211,102,0.4)] flex items-center justify-center relative group-hover:scale-105 group-active:scale-95 transition-transform">
+                            <i class="fa-brands fa-whatsapp text-4xl text-white drop-shadow"></i>
+                            <!-- Badge rouge notification "1" -->
+                            <span class="absolute -top-0.5 -right-0.5 w-7 h-7 rounded-full bg-red-600 border-2 border-slate-950 text-white font-black text-xs flex items-center justify-center shadow-md animate-bounce">
+                                1
+                            </span>
+                            <span class="absolute -bottom-1 px-2 py-0.5 rounded-full bg-slate-950 border border-emerald-400/50 text-[9px] font-extrabold text-emerald-300">
+                                6 Messages
+                            </span>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-xs font-extrabold text-white">SOS Amie</div>
+                            <div class="text-[10px] text-slate-400">Soutiens Léa</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dock inférieur du téléphone -->
+            <div class="pt-2">
+                <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl px-4 py-2.5 flex items-center justify-around">
+                    <button type="button" onclick="launchApp('escape')" class="w-10 h-10 rounded-2xl bg-sky-500/25 text-sky-300 flex items-center justify-center text-base hover:bg-sky-500/40 transition cursor-pointer" title="Escape Game">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </button>
+                    <button type="button" onclick="launchApp('sos')" class="w-10 h-10 rounded-2xl bg-emerald-500/25 text-emerald-300 flex items-center justify-center text-lg hover:bg-emerald-500/40 transition cursor-pointer relative" title="SOS Amie">
+                        <i class="fa-brands fa-whatsapp"></i>
+                        <span class="w-2 h-2 rounded-full bg-red-500 absolute top-1.5 right-1.5"></span>
+                    </button>
+                    <a href="tel:3018" class="w-10 h-10 rounded-2xl bg-rose-500/25 text-rose-300 flex items-center justify-center text-sm font-black hover:bg-rose-500/40 transition" title="Appeler le 3018">
+                        3018
+                    </a>
+                </div>
+                <!-- Barre gesture iOS/Android -->
+                <div class="w-28 h-1 bg-white/30 rounded-full mx-auto mt-3"></div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             VUE 1 : JEU 1 – ESCAPE GAME (NIVEAUX 1 & 2, 100% TUTOIEMENT)
+        ====================================================================== -->
+        <section id="view-escape" class="view-hidden flex-1 flex flex-col overflow-hidden">
+
+            <!-- En-tête compact adapté au format téléphone 9:16 -->
+            <header class="panel-surface/95 backdrop-blur-md border-b border-white/10 px-3 py-2.5 shrink-0 z-20">
+                
+                <!-- Ligne 1 : Bouton Accueil Téléphone + Sélecteur Niveau 1 / Niveau 2 -->
+                <div class="flex items-center gap-2 mb-2">
+                    <button type="button" onclick="goHome()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-bold text-white flex items-center gap-1 shrink-0 transition cursor-pointer" title="Retour à l'accueil du téléphone">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                        <span>Accueil</span>
+                    </button>
+
+                    <div class="relative flex-1 grid grid-cols-2 bg-black/45 p-0.5 rounded-xl border border-white/10">
+                        <div id="level-slider" class="level-pill-slider absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-lg bg-gradient-to-r from-sky-500 to-blue-600 shadow"></div>
+                        <button type="button" id="tab-level-1" onclick="switchLevel(1)" class="relative z-10 py-1 px-1.5 text-center text-[10px] font-extrabold text-white transition-colors cursor-pointer">
+                            Niv. 1 • 10m
+                        </button>
+                        <button type="button" id="tab-level-2" onclick="switchLevel(2)" class="relative z-10 py-1 px-1.5 text-center text-[10px] font-extrabold text-slate-300 transition-colors cursor-pointer">
+                            Niv. 2 • 15m
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ligne 2 : Titre, Chrono & Outils -->
+                <div class="flex items-center justify-between gap-1.5">
+                    <div class="min-w-0">
+                        <h1 id="header-title" class="text-xs font-black tracking-tight text-white truncate">
+                            GARDE LE CONTRÔLE !
+                        </h1>
+                        <p id="header-subtitle" class="text-[10px] font-medium text-sky-400 truncate">
+                            Niveau 1 • Sécurise ton compte
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-1 shrink-0">
+                        <!-- Chrono -->
+                        <div class="flex items-center gap-1 bg-black/45 border border-white/15 rounded-lg px-2 py-1">
+                            <i id="timer-clock-icon" class="fa-regular fa-clock text-sky-400 text-[10px]"></i>
+                            <span id="timer-display" class="font-mono text-xs font-bold text-white">10:00</span>
+                            <button type="button" onclick="toggleTimer()" class="w-5 h-5 rounded bg-white/10 text-slate-200 flex items-center justify-center text-[9px] cursor-pointer">
+                                <i id="timer-icon" class="fa-solid fa-pause"></i>
+                            </button>
+                        </div>
+
+                        <!-- Bouton Scénario -->
+                        <button type="button" id="scenario-btn" onclick="openModal('scenario-modal')" class="px-2 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/35 text-[10px] font-bold cursor-pointer">
+                            <i class="fa-solid fa-book-open"></i>
+                        </button>
+
+                        <!-- Bouton Son -->
+                        <button type="button" onclick="toggleSound()" class="px-2 py-1 rounded-lg bg-white/10 text-slate-200 border border-white/10 text-[10px] cursor-pointer">
+                            <i id="sound-icon" class="fa-solid fa-volume-high"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ÉCRAN 1 : SÉLECTION DES ÉNIGMES + CADENAS + CODE -->
+            <div id="screen-1" class="flex-1 flex flex-col justify-between overflow-y-auto">
+                
+                <!-- Zone supérieure : Sélection des énigmes -->
+                <div class="p-3.5 bg-gradient-to-b from-black/25 to-transparent border-b border-white/15">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                            <span id="pulse-dot" class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+                            <span id="step1-label">Étape 1 : Résous les 3 énigmes</span>
+                        </span>
+                        <span id="progress-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/40 text-sky-400 border border-white/15">
+                            0 / 3 résolues
+                        </span>
+                    </div>
+
+                    <div id="enigmas-grid" class="grid grid-cols-3 gap-2.5 place-items-center my-1">
+                        <!-- Cercles générés dynamiquement -->
+                    </div>
+
+                    <p class="text-center text-[11px] text-slate-300/80 mt-2">
+                        Touche chaque cercle pour résoudre l'épreuve et obtenir un chiffre.
+                    </p>
+                </div>
+
+                <!-- Zone inférieure : Cadenas & Saisie du code -->
+                <div class="flex-1 p-3.5 flex flex-col items-center justify-center">
+                    <div class="w-full flex items-center justify-between mb-1">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                            <i id="step2-lock-icon" class="fa-solid fa-lock text-sky-400"></i>
+                            <span>Étape 2 : Déverrouille ton compte</span>
+                        </span>
+                    </div>
+
+                    <!-- Cadenas SVG verrouillé -->
+                    <div id="padlock-container" class="my-1">
+                        <svg width="118" height="136" viewBox="0 0 220 250" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-[0_10px_20px_rgba(0,0,0,0.75)]">
+                            <circle cx="110" cy="145" r="78" fill="url(#padlockGlow)" />
+                            <path d="M68 105V72C68 48.804 86.804 30 110 30C133.196 30 152 48.804 152 72V105" stroke="#94a3b8" stroke-width="18" stroke-linecap="round"/>
+                            <path d="M68 105V72C68 48.804 86.804 30 110 30C133.196 30 152 48.804 152 72V105" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round" opacity="0.5"/>
+                            <rect id="padlock-body-rect" x="42" y="100" width="136" height="122" rx="22" fill="#1e293b" stroke="#38bdf8" stroke-width="4" class="transition-colors duration-500"/>
+                            <rect x="46" y="104" width="128" height="114" rx="18" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
+                            <circle id="padlock-keyhole-circle" cx="110" cy="148" r="16" fill="#090d16" stroke="#38bdf8" stroke-width="2.5" class="transition-colors duration-500"/>
+                            <path id="padlock-keyhole-slot" d="M103 158L100 186H120L117 158H103Z" fill="#090d16" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round" class="transition-colors duration-500"/>
+                            <defs>
+                                <radialGradient id="padlockGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(110 145) rotate(90) scale(78)">
+                                    <stop id="padlock-glow-stop" stop-color="#38bdf8" stop-opacity="0.25"/>
+                                    <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+                                </radialGradient>
+                            </defs>
+                        </svg>
+                    </div>
+
+                    <!-- Cases de chiffres -->
+                    <div id="digits-container" class="flex items-center justify-center gap-2.5 my-1.5">
+                        <!-- Généré dynamiquement -->
+                    </div>
+
+                    <!-- Message d'erreur -->
+                    <div id="code-error-msg" class="min-h-[20px] my-0.5 text-center text-[11px] font-semibold text-amber-300 opacity-0 transition-opacity">
+                        Code incorrect. Résous toutes les énigmes pour trouver les bons chiffres !
+                    </div>
+
+                    <!-- Bouton Déverrouiller -->
+                    <button type="button" id="unlock-submit-btn" onclick="verifyFinalCode()" class="w-full max-w-[290px] py-3 px-5 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 text-white font-extrabold text-xs tracking-wider uppercase shadow-lg transition transform active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-unlock-keyhole"></i>
+                        <span>Déverrouiller mon compte</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ÉCRAN 2 : ANIMATION D'OUVERTURE DU CADENAS -->
+            <div id="screen-2" class="view-hidden flex-1 flex flex-col items-center justify-center p-5 text-center relative overflow-hidden">
+                <div id="confetti-container" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+                <div class="mb-3 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[11px] font-bold uppercase animate-bounce">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>Authentification réussie</span>
+                </div>
+
+                <div class="my-3 relative">
+                    <svg width="200" height="225" viewBox="0 0 220 260" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-[0_0_30px_rgba(16,185,129,0.45)]">
+                        <circle cx="110" cy="155" r="90" fill="url(#unlockGlow)" />
+                        <path id="padlock-shackle-screen2" d="M68 115V82C68 58.804 86.804 40 110 40C133.196 40 152 58.804 152 82V115" stroke="#94a3b8" stroke-width="18" stroke-linecap="round"/>
+                        <rect x="42" y="110" width="136" height="122" rx="22" fill="#064e3b" stroke="#10b981" stroke-width="5"/>
+                        <rect x="48" y="116" width="124" height="110" rx="16" stroke="rgba(16,185,129,0.35)" stroke-width="2"/>
+                        <circle cx="110" cy="158" r="16" fill="#022c22" stroke="#34d399" stroke-width="3"/>
+                        <path d="M103 168L100 196H120L117 168H103Z" fill="#022c22" stroke="#34d399" stroke-width="3" stroke-linejoin="round"/>
+                        <defs>
+                            <radialGradient id="unlockGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(110 155) rotate(90) scale(90)">
+                                <stop stop-color="#10b981" stop-opacity="0.4"/>
+                                <stop offset="1" stop-color="#10b981" stop-opacity="0"/>
+                            </radialGradient>
+                        </defs>
+                    </svg>
+                </div>
+
+                <h2 class="text-2xl font-black text-white tracking-tight">
+                    CODE <span id="validated-code-display" class="text-emerald-400">433</span> VALIDÉ
+                </h2>
+                <p id="validated-level-title" class="text-sm font-extrabold text-emerald-400 uppercase mt-1">
+                    TON COMPTE EST SÉCURISÉ !
+                </p>
+                <p id="final-time-summary" class="text-xs text-slate-300 mt-1.5"></p>
+
+                <button type="button" onclick="goToScreen3()" class="mt-6 px-5 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-lg transition flex items-center gap-2 cursor-pointer">
+                    <span>Voir tes bons réflexes</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+
+            <!-- ÉCRAN 3 : MESSAGE DE PRÉVENTION, DÉBRIEFING & LIENS UTILES -->
+            <div id="screen-3" class="view-hidden flex-1 flex flex-col p-3.5 overflow-y-auto space-y-3">
+                <div class="panel-surface/95 border border-emerald-500/45 rounded-3xl p-4 shadow-xl space-y-3.5">
+                    
+                    <div class="text-center border-b border-white/10 pb-3">
+                        <div class="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-400 flex items-center justify-center text-xl mx-auto mb-2">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                        <h2 id="screen3-congrats-title" class="text-sm font-extrabold text-white leading-snug">
+                            Bravo ! Tu as réussi à sécuriser ton identité numérique !
+                        </h2>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-emerald-500/15 to-sky-500/15 border-l-4 border-emerald-400 rounded-r-2xl p-3">
+                        <p class="text-xs font-semibold italic text-emerald-100 leading-relaxed">
+                            « Mon image m'appartient, mes données personnelles sont précieuses et je n'ai pas à subir les violences en ligne. Je peux demander de l'aide ! »
+                        </p>
+                    </div>
+
+                    <div>
+                        <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400 mb-2 flex items-center gap-1.5">
+                            <i class="fa-solid fa-shield-heart"></i>
+                            <span>Tes 6 règles d'or à retenir</span>
+                        </h3>
+                        <ul class="space-y-1.5 text-xs text-slate-200">
+                            <li class="flex items-start gap-2 bg-black/30 p-2 rounded-xl border border-white/10">
+                                <i class="fa-solid fa-check text-emerald-400 mt-0.5"></i>
+                                <span>Je réfléchis avant de publier.</span>
+                            </li>
+                            <li class="flex items-start gap-2 bg-black/30 p-2 rounded-xl border border-white/10">
+                                <i class="fa-solid fa-check text-emerald-400 mt-0.5"></i>
+                                <span>Je protège mes données personnelles.</span>
+                            </li>
+                            <li class="flex items-start gap-2 bg-black/30 p-2 rounded-xl border border-white/10">
+                                <i class="fa-solid fa-check text-emerald-400 mt-0.5"></i>
+                                <span>Je respecte l'intimité des autres.</span>
+                            </li>
+                            <li class="flex items-start gap-2 bg-black/30 p-2 rounded-xl border border-white/10">
+                                <i class="fa-solid fa-check text-emerald-400 mt-0.5"></i>
+                                <span>Je ne partage jamais une photo intime sans consentement.</span>
+                            </li>
+                            <li class="flex items-start gap-2 bg-black/30 p-2 rounded-xl border border-white/10">
+                                <i class="fa-solid fa-check text-emerald-400 mt-0.5"></i>
+                                <span>Je ne laisse pas les haters définir ma valeur.</span>
+                            </li>
+                            <li class="flex items-start gap-2 bg-black/30 p-2 rounded-xl border border-white/10">
+                                <i class="fa-solid fa-check text-emerald-400 mt-0.5"></i>
+                                <span>Je demande de l'aide lorsque je suis confronté à une situation difficile.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Débriefing collectif (Niveau 2) -->
+                    <div id="screen3-debriefing-block" class="hidden pt-2 border-t border-white/10">
+                        <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400 mb-1.5 flex items-center gap-1.5">
+                            <i class="fa-solid fa-comments"></i>
+                            <span>Questions pour en discuter en binôme</span>
+                        </h3>
+                        <ol class="space-y-1 text-[11px] text-amber-100 list-decimal pl-4 bg-amber-500/10 border border-amber-500/30 rounded-2xl p-2.5">
+                            <li>Pourquoi faut-il réfléchir avant de publier une info personnelle ?</li>
+                            <li>Que faire lorsqu'une photo intime est diffusée sans autorisation ?</li>
+                            <li>Comment réagir face aux haters ?</li>
+                            <li>À qui demander de l'aide en cas de cyberharcèlement ?</li>
+                        </ol>
+                    </div>
+
+                    <!-- Ressources officielles -->
+                    <div class="pt-2 border-t border-white/10">
+                        <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-sky-400 mb-2 flex items-center gap-1.5">
+                            <i class="fa-solid fa-life-ring"></i>
+                            <span>Contacts et liens utiles</span>
+                        </h3>
+                        <div class="space-y-1.5">
+                            <a href="https://3018.fr" target="_blank" rel="noopener noreferrer" class="block p-2 rounded-xl bg-black/35 hover:bg-black/55 border border-white/10 transition">
+                                <div class="flex items-center justify-between font-extrabold text-xs text-white">
+                                    <span>3018 (e-Enfance) – Gratuit & anonyme</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-emerald-400"></i>
+                                </div>
+                                <p class="text-[10px] text-slate-300 mt-0.5">Numéro national contre le cyberharcèlement et les violences numériques.</p>
+                            </a>
+                            <a href="https://www.internet-signalement.gouv.fr" target="_blank" rel="noopener noreferrer" class="block p-2 rounded-xl bg-black/35 hover:bg-black/55 border border-white/10 transition">
+                                <div class="flex items-center justify-between font-extrabold text-xs text-white">
+                                    <span>PHAROS</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-emerald-400"></i>
+                                </div>
+                                <p class="text-[10px] text-slate-300 mt-0.5">Signalement officiel des contenus illicites sur Internet.</p>
+                            </a>
+                            <a href="https://www.cnil.fr/fr/jeunes" target="_blank" rel="noopener noreferrer" class="block p-2 rounded-xl bg-black/35 hover:bg-black/55 border border-white/10 transition">
+                                <div class="flex items-center justify-between font-extrabold text-xs text-white">
+                                    <span>CNIL – Espace Jeunes</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-emerald-400"></i>
+                                </div>
+                                <p class="text-[10px] text-slate-300 mt-0.5">Conseils pour protéger ta vie privée et tes données.</p>
+                            </a>
+                            <a href="https://www.pointdecontact.net" target="_blank" rel="noopener noreferrer" class="block p-2 rounded-xl bg-black/35 hover:bg-black/55 border border-white/10 transition">
+                                <div class="flex items-center justify-between font-extrabold text-xs text-white">
+                                    <span>Point de Contact</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-emerald-400"></i>
+                                </div>
+                                <p class="text-[10px] text-slate-300 mt-0.5">Signalement de contenus choquants ou illicites en ligne.</p>
+                            </a>
+                            <a href="https://www.cybermalveillance.gouv.fr" target="_blank" rel="noopener noreferrer" class="block p-2 rounded-xl bg-black/35 hover:bg-black/55 border border-white/10 transition">
+                                <div class="flex items-center justify-between font-extrabold text-xs text-white">
+                                    <span>Cybermalveillance.gouv.fr</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-emerald-400"></i>
+                                </div>
+                                <p class="text-[10px] text-slate-300 mt-0.5">Assistance officielle en cas de piratage de compte.</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Boutons finaux -->
+                <div class="space-y-2 pb-2">
+                    <button type="button" id="next-level-btn" onclick="switchLevel(2)" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-red-600 to-rose-700 text-white font-extrabold text-xs shadow-lg flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-fire"></i>
+                        <span>Passer au Niveau 2 (Alerte Piratage)</span>
+                    </button>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="resetCurrentLevel()" class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-rotate-right"></i>
+                            <span>Rejouer</span>
+                        </button>
+                        <button type="button" onclick="goHome()" class="py-2.5 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+                            <span>Accueil</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             VUE 2 : JEU 2 – « SOS AMIE » STYLE WHATSAPP (BLUE PRINT 2_2.PNG)
+        ====================================================================== -->
+        <section id="view-sos" class="view-hidden flex-1 flex flex-col overflow-hidden">
+            
+            <!-- En-tête WhatsApp vert foncé (#075E54) -->
+            <header class="bg-[#075E54] text-white px-3 py-2.5 flex items-center justify-between shadow-md shrink-0 z-20">
+                <div class="flex items-center gap-2 min-w-0">
+                    <!-- Bouton retour vers le faux téléphone -->
+                    <button type="button" onclick="goHome()" class="w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center text-white shrink-0 transition cursor-pointer" title="Retour à l'accueil du téléphone">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+
+                    <!-- Avatar de Léa -->
+                    <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-pink-500 to-amber-400 border border-white/40 flex items-center justify-center font-black text-xs text-white shrink-0 relative">
+                        LÉA
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#25D366] border-2 border-[#075E54] absolute bottom-0 right-0"></span>
+                    </div>
+
+                    <div class="min-w-0">
+                        <div class="text-sm font-bold leading-tight truncate flex items-center gap-1.5">
+                            <span>Léa 💕</span>
+                        </div>
+                        <div id="lea-status-text" class="text-[11px] text-emerald-200 truncate">
+                            en ligne
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progression & Score -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <span id="sos-step-badge" class="px-2 py-0.5 rounded-full bg-black/25 text-[10px] font-bold text-emerald-100">
+                        1 / 6
+                    </span>
+                    <span id="sos-score-badge" class="px-2 py-0.5 rounded-full bg-[#25D366] text-[#075E54] text-[10px] font-black">
+                        0 pt
+                    </span>
+                </div>
+            </header>
+
+            <!-- Zone de conversation style WhatsApp (fond #ECE5DD) -->
+            <div id="sos-chat-area" class="whatsapp-wallpaper flex-1 overflow-y-auto p-3.5 space-y-3 flex flex-col">
+                <!-- Bandeau chiffrement WhatsApp -->
+                <div class="mx-auto max-w-[92%] bg-[#FFF3C4] text-[#54656F] text-[10px] text-center px-3 py-1.5 rounded-xl shadow-sm">
+                    <i class="fa-solid fa-lock text-[9px] mr-1"></i>
+                    Les messages sont fictifs. Choisis la réponse qui aide vraiment Léa sans la juger.
+                </div>
+
+                <!-- Historique des messages + Message actuel de Léa en haut à gauche + 3 choix empilés à droite -->
+                <div id="sos-messages-feed" class="space-y-3 flex-1 flex flex-col">
+                    <!-- Généré dynamiquement -->
+                </div>
+            </div>
+
+            <!-- Écran Bilan final SOS Amie (masqué pendant la discussion) -->
+            <div id="sos-final-summary" class="view-hidden whatsapp-wallpaper flex-1 overflow-y-auto p-3.5 space-y-3">
+                <div class="bg-white text-slate-900 rounded-3xl p-4 shadow-lg border border-emerald-500/30 space-y-3.5">
+                    <div class="text-center border-b border-slate-200 pb-3">
+                        <div class="w-12 h-12 rounded-full bg-[#25D366]/20 text-[#075E54] flex items-center justify-center text-2xl mx-auto mb-1.5">
+                            <i class="fa-solid fa-heart-circle-check"></i>
+                        </div>
+                        <h2 class="text-base font-black text-[#075E54]">Conversation terminée !</h2>
+                        <div id="sos-final-score-pill" class="inline-block mt-1.5 px-3.5 py-1 rounded-full bg-[#075E54] text-white font-extrabold text-xs">
+                            Ton score : 6 / 6 points
+                        </div>
+                        <p id="sos-final-appreciation" class="text-xs text-slate-600 mt-2 leading-relaxed font-medium"></p>
+                    </div>
+
+                    <!-- Phrase de clôture -->
+                    <div class="bg-[#DCF8C6] border-l-4 border-[#075E54] rounded-r-2xl p-3">
+                        <p class="text-xs font-bold italic text-[#111b21] leading-relaxed">
+                            « Être un bon ami, c’est soutenir sans juger. Mon image m’appartient, mon consentement compte et je peux demander de l’aide. »
+                        </p>
+                    </div>
+
+                    <!-- Messages essentiels à retenir -->
+                    <div>
+                        <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-[#075E54] mb-1.5">
+                            Ce qu'il faut retenir pour aider un(e) ami(e) :
+                        </h3>
+                        <ul class="space-y-1.5 text-xs text-slate-700">
+                            <li class="flex items-start gap-2 bg-slate-100 p-2 rounded-xl">
+                                <i class="fa-solid fa-check text-[#25D366] mt-0.5"></i>
+                                <span>Être un bon ami, c’est écouter et soutenir sans juger.</span>
+                            </li>
+                            <li class="flex items-start gap-2 bg-slate-100 p-2 rounded-xl">
+                                <i class="fa-solid fa-check text-[#25D366] mt-0.5"></i>
+                                <span>La personne dont la photo a été diffusée sans accord n’est jamais responsable.</span>
+                            </li>
+                            <li class="flex items-start gap-2 bg-slate-100 p-2 rounded-xl">
+                                <i class="fa-solid fa-check text-[#25D366] mt-0.5"></i>
+                                <span>Ne jamais demander, enregistrer, transférer ou repartager une image intime.</span>
+                            </li>
+                            <li class="flex items-start gap-2 bg-slate-100 p-2 rounded-xl">
+                                <i class="fa-solid fa-check text-[#25D366] mt-0.5"></i>
+                                <span>Respecter sa vie privée et ne pas raconter son histoire aux autres.</span>
+                            </li>
+                            <li class="flex items-start gap-2 bg-slate-100 p-2 rounded-xl">
+                                <i class="fa-solid fa-check text-[#25D366] mt-0.5"></i>
+                                <span>En cas de chantage, garder les messages de menace et demander vite de l’aide.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Questions pour discuter ensemble -->
+                    <div class="pt-2 border-t border-slate-200">
+                        <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700 mb-1.5">
+                            Questions pour en discuter :
+                        </h3>
+                        <ol class="space-y-1 text-[11px] text-slate-700 list-decimal pl-4 bg-amber-50 border border-amber-200 rounded-2xl p-2.5">
+                            <li>Pourquoi est-il important de ne pas culpabiliser une victime ?</li>
+                            <li>Pourquoi ne faut-il jamais repartager une image intime reçue ?</li>
+                            <li>Que faire si quelqu’un menace de diffuser d'autres photos ?</li>
+                            <li>À qui demander de l’aide si on n'ose pas en parler à ses parents ?</li>
+                            <li>Comment soutenir un(e) ami(e) sans diffuser son histoire ?</li>
+                        </ol>
+                    </div>
+
+                    <!-- Numéro d'aide 3018 -->
+                    <a href="https://3018.fr" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-2xl bg-[#075E54] text-white shadow">
+                        <div class="flex items-center justify-between font-black text-xs">
+                            <span>Besoin d'aide ? Appelle ou écris au 3018</span>
+                            <i class="fa-solid fa-phone-volume"></i>
+                        </div>
+                        <p class="text-[10px] text-emerald-100 mt-0.5">
+                            Numéro national gratuit, anonyme et confidentiel pour les jeunes (7j/7).
+                        </p>
+                    </a>
+                </div>
+
+                <!-- Boutons finaux SOS Amie -->
+                <div class="grid grid-cols-2 gap-2 pb-2">
+                    <button type="button" onclick="resetSosGame()" class="py-3 px-3 rounded-2xl bg-[#075E54] text-white font-extrabold text-xs shadow flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>Rejouer SOS Amie</span>
+                    </button>
+                    <button type="button" onclick="goHome()" class="py-3 px-3 rounded-2xl bg-slate-900 text-white font-extrabold text-xs shadow flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                        <span>Accueil téléphone</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             MODALES INTERACTIVES ESCAPE GAME (INTÉGRÉES DANS LE CADRE 9:16)
+        ====================================================================== -->
+
+        <!-- N1 - ÉNIGME 1 : ATTENTION À CE QUE TU PUBLIES -->
+        <div id="modal-n1-e1" class="hidden absolute inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3">
+            <div class="bg-[#1e293b] border border-sky-500/40 rounded-3xl w-full max-h-[92%] flex flex-col shadow-2xl overflow-hidden">
+                <div class="p-3.5 bg-slate-900/90 border-b border-slate-700 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400">Niveau 1 • Énigme 1</span>
+                        <h3 class="text-sm font-extrabold text-white">Attention à ce que tu publies</h3>
+                    </div>
+                    <button type="button" onclick="closeModal('modal-n1-e1')" class="w-7 h-7 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center cursor-pointer">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                </div>
+
+                <div class="p-3.5 overflow-y-auto space-y-3 text-xs">
+                    <p class="text-slate-300 leading-relaxed">
+                        <strong class="text-white">Situation :</strong> Un jeune publie plusieurs infos sur son profil public.
+                    </p>
+                    <p class="text-sky-300 font-semibold bg-sky-500/10 border border-sky-500/30 p-2 rounded-xl">
+                        <i class="fa-solid fa-bullseye mr-1"></i>
+                        Ta mission : Touche les <strong>4 informations</strong> qu'il vaut mieux éviter de rendre publiques.
+                    </p>
+
+                    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-3 space-y-2">
+                        <button type="button" data-sensitive="true" onclick="toggleProfileItem(this, 'n1')" class="n1-e1-item w-full text-left p-2.5 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center justify-between transition cursor-pointer">
+                            <span class="flex items-center gap-2 text-slate-200"><i class="fa-solid fa-house text-sky-400 w-4"></i>Ton adresse personnelle</span>
+                            <span class="item-check w-5 h-5 rounded-md border border-slate-500 flex items-center justify-center"></span>
+                        </button>
+                        <button type="button" data-sensitive="false" onclick="toggleProfileItem(this, 'n1')" class="n1-e1-item w-full text-left p-2.5 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center justify-between transition cursor-pointer">
+                            <span class="flex items-center gap-2 text-slate-200"><i class="fa-solid fa-at text-sky-400 w-4"></i>Ton pseudo (@alex_gamer)</span>
+                            <span class="item-check w-5 h-5 rounded-md border border-slate-500 flex items-center justify-center"></span>
+                        </button>
+                        <button type="button" data-sensitive="true" onclick="toggleProfileItem(this, 'n1')" class="n1-e1-item w-full text-left p-2.5 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center justify-between transition cursor-pointer">
+                            <span class="flex items-center gap-2 text-slate-200"><i class="fa-solid fa-school text-sky-400 w-4"></i>Le nom de ton établissement scolaire</span>
+                            <span class="item-check w-5 h-5 rounded-md border border-slate-500 flex items-center justify-center"></span>
+                        </button>
+                        <button type="button" data-sensitive="true" onclick="toggleProfileItem(this, 'n1')" class="n1-e1-item w-full text-left p-2.5 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center justify-between transition cursor-pointer">
+                            <span class="flex items-center gap-2 text-slate-200"><i class="fa-solid fa-cake-candles text-sky-400 w-4"></i>Ta date de naissance</span>
+                            <span class="item-check w-5 h-5 rounded-md border border-slate-500 flex items-center justify-center"></span>
+                        </button>
+                        <button type="button" data-sensitive="false" onclick="toggleProfileItem(this, 'n1')" class="n1-e1-item w-full text-left p-2.5 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center justify-between transition cursor-pointer">
+                            <span class="flex items-center gap-2 text-slate-200"><i class="fa-solid fa-image text-sky-400 w-4"></i>Ton avatar illustré</span>
+                            <span class="item-check w-5 h-5 rounded-md border border-slate-500 flex items-center justify-center"></span>
+                        </button>
+                        <button type="button" data-sensitive="true" onclick="toggleProfileItem(this, 'n1')" class="n1-e1-item w-full text-left p-2.5 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center justify-between transition cursor-pointer">
+                            <span class="flex items-center gap-2 text-slate-200"><i class="fa-solid fa-location-dot text-sky-400 w-4"></i>Ta localisation en direct</span>
+                            <span class="item-check w-5 h-5 rounded-md border border-slate-500 flex items-center justify-center"></span>
+                        </button>
+                    </div>
+
+                    <div id="feedback-n1-e1" class="hidden p-3 rounded-2xl leading-relaxed"></div>
+                </div>
+
+                <div class="p-3 bg-slate-900/90 border-t border-slate-700">
+                    <button type="button" onclick="validateN1E1()" class="w-full py-2.5 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-xs uppercase cursor-pointer">
+                        Valider ta sélection
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- N1 - ÉNIGME 2 : UNE PHOTO QUI CIRCULE -->
+        <div id="modal-n1-e2" class="hidden absolute inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3">
+            <div class="bg-[#1e293b] border border-sky-500/40 rounded-3xl w-full max-h-[92%] flex flex-col shadow-2xl overflow-hidden">
+                <div class="p-3.5 bg-slate-900/90 border-b border-slate-700 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400">Niveau 1 • Énigme 2</span>
+                        <h3 class="text-sm font-extrabold text-white">Une photo qui circule</h3>
+                    </div>
+                    <button type="button" onclick="closeModal('modal-n1-e2')" class="w-7 h-7 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center cursor-pointer">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                </div>
+
+                <div class="p-3.5 overflow-y-auto space-y-3 text-xs">
+                    <div class="bg-slate-900/90 border border-slate-700 rounded-2xl p-2.5 text-slate-200 leading-relaxed">
+                        <strong class="text-sky-400 block mb-0.5">Situation :</strong>
+                        Emma a envoyé une photo intime à quelqu'un de confiance qui l'a ensuite partagée sans son accord.
+                    </div>
+
+                    <p class="text-sky-300 font-semibold bg-sky-500/10 border border-sky-500/30 p-2 rounded-xl">
+                        <i class="fa-solid fa-bullseye mr-1"></i>
+                        Ta mission : Retrouve les <strong>3 bons réflexes</strong> :
+                    </p>
+
+                    <div class="space-y-2">
+                        <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/75 border border-slate-700 cursor-pointer">
+                            <input type="checkbox" value="A" class="n1-e2-cb mt-0.5 w-4 h-4 accent-sky-500">
+                            <span class="text-slate-200"><strong>A.</strong> En parler à un adulte de confiance.</span>
+                        </label>
+                        <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/75 border border-slate-700 cursor-pointer">
+                            <input type="checkbox" value="B" class="n1-e2-cb mt-0.5 w-4 h-4 accent-sky-500">
+                            <span class="text-slate-200"><strong>B.</strong> Garder le silence et ne rien dire à personne.</span>
+                        </label>
+                        <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/75 border border-slate-700 cursor-pointer">
+                            <input type="checkbox" value="C" class="n1-e2-cb mt-0.5 w-4 h-4 accent-sky-500">
+                            <span class="text-slate-200"><strong>C.</strong> Signaler le contenu.</span>
+                        </label>
+                        <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/75 border border-slate-700 cursor-pointer">
+                            <input type="checkbox" value="D" class="n1-e2-cb mt-0.5 w-4 h-4 accent-sky-500">
+                            <span class="text-slate-200"><strong>D.</strong> Conserver les éléments utiles au signalement sans repartager l'image.</span>
+                        </label>
+                    </div>
+
+                    <div id="feedback-n1-e2" class="hidden p-3 rounded-2xl leading-relaxed"></div>
+                </div>
+
+                <div class="p-3 bg-slate-900/90 border-t border-slate-700">
+                    <button type="button" onclick="validateQCM('n1', 2, ['A','C','D'], 3, 'Tu ne dois jamais rester seul(e) : en parler à un adulte de confiance, signaler la photo et garder des preuves sans la repartager permettent d\'agir vite.')" class="w-full py-2.5 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-xs uppercase cursor-pointer">
+                        Valider tes réponses
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- N1 - ÉNIGME 3 : LES HATERS NE GAGNENT PAS -->
+        <div id="modal-n1-e3" class="hidden absolute inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3">
+            <div class="bg-[#1e293b] border border-sky-500/40 rounded-3xl w-full max-h-[92%] flex flex-col shadow-2xl overflow-hidden">
+                <div class="p-3.5 bg-slate-900/90 border-b border-slate-700 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400">Niveau 1 • Énigme 3</span>
+                        <h3 class="text-sm font-extrabold text-white">Les haters ne gagnent pas</h3>
+                    </div>
+                    <button type="button" onclick="closeModal('modal-n1-e3')" class="w-7 h-7 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center cursor-pointer">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                </div>
+
+                <div class="p-3.5 overflow-y-auto space-y-3 text-xs">
+                    <div class="bg-slate-900/90 border border-slate-700 rounded-2xl p-2.5 text-slate-200 leading-relaxed">
+                        <strong class="text-sky-400 block mb-0.5">Situation :</strong>
+                        Tu reçois des commentaires insultants et humiliants sous tes publications.
+                    </div>
+
+                    <p class="text-sky-300 font-semibold bg-sky-500/10 border border-sky-500/30 p-2 rounded-xl">
+                        <i class="fa-solid fa-bullseye mr-1"></i>
+                        Ta mission : Retrouve les <strong>3 bons réflexes</strong> :
+                    </p>
+
+                    <div class="space-y-2">
+                        <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/75 border border-slate-700 cursor-pointer">
+                            <input type="checkbox" value="A" class="n1-e3-cb mt-0.5 w-4 h-4 accent-sky-500">
+                            <span class="text-slate-200"><strong>A.</strong> Répondre aux insultes par d'autres insultes.</span>
+                        </label>
+                        <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/75 border border-slate-700 cursor-pointer">
+                            <input type="checkbox" value="B" class="n1-e3-cb mt-0.5 w-4 h-4 accent-sky-500">
+                            <span class="text-slate-200"><strong>B.</strong> Bloquer et signaler les comptes concernés.</span>
+                        </label>
+                        <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/75 border border-slate-700 cursor-pointer">
+                            <input type="checkbox" value="C" class="n1-e3-cb mt-0.5 w-4 h-4 accent-sky-500">
+                            <span class="text-slate-200"><strong>C.</strong> Garder des preuves des messages.</span>
+                        </label>
+                        <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/75 border border-slate-700 cursor-pointer">
+                            <input type="checkbox" value="D" class="n1-e3-cb mt-0.5 w-4 h-4 accent-sky-500">
+                            <span class="text-slate-200"><strong>D.</strong> En parler à une personne de confiance.</span>
+                        </label>
+                    </div>
+
+                    <div id="feedback-n1-e3" class="hidden p-3 rounded-2xl leading-relaxed"></div>
+                </div>
+
+                <div class="p-3 bg-slate-900/90 border-t border-slate-700">
+                    <button type="button" onclick="validateQCM('n1', 3, ['B','C','D'], 3, 'Répondre aux insultes nourrit le conflit. Bloquer, signaler, garder des preuves et en parler te permet de reprendre le contrôle.')" class="w-full py-2.5 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-xs uppercase cursor-pointer">
+                        Valider tes réponses
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- N2 - ÉPREUVE 1 : LE PROFIL TROP EXPOSÉ (LUCAS) -->
+        <div id="modal-n2-e1" class="hidden absolute inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3">
+            <div class="bg-[#2c070e] border border-red-500/50 rounded-3xl w-full max-h-[92%] flex flex-col shadow-2xl overflow-hidden">
+                <div class="p-3.5 bg-black/50 border-b border-red-500/30 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-red-400">Niveau 2 • Épreuve 1</span>
+                        <h3 class="text-sm font-extrabold text-white">Le profil trop exposé</h3>
+                    </div>
+                    <button type="button" onclick="closeModal('modal-n2-e1')" class="w-7 h-7 rounded-full bg-red-950 text-red-200 flex items-center justify-center cursor-pointer">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                </div>
+
+                <div class="p-3.5 overflow-y-auto space-y-2.5 text-xs">
+                    <p class="text-red-200 font-semibold bg-red-500/15 border border-red-500/35 p-2 rounded-xl">
+                        <i class="fa-solid fa-bullseye mr-1 text-red-400"></i>
+                        Ta mission : Entoure les <strong>4 infos particulièrement risquées</strong> sur le profil de Lucas et découvre pourquoi.
+                    </p>
+
+                    <div class="bg-black/45 border border-red-500/30 rounded-2xl p-2.5 space-y-1.5">
+                        <button type="button" data-sensitive="false" data-reason="Connaître seulement un prénom et un nom sans adresse est moins directement dangereux, même si un pseudo reste mieux." onclick="toggleLucasItem(this)" class="n2-e1-item w-full text-left p-2 rounded-xl bg-red-950/40 border border-red-500/25 transition cursor-pointer">
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-100"><i class="fa-solid fa-user text-red-400 mr-1.5"></i>Prénom et nom : Lucas Martin</span>
+                                <span class="item-check w-4 h-4 rounded-full border border-red-400/50 flex items-center justify-center text-[10px]"></span>
+                            </div>
+                            <div class="why-box hidden mt-1 pt-1 border-t border-white/10 text-[10px] text-amber-200"></div>
+                        </button>
+
+                        <button type="button" data-sensitive="true" data-reason="Pourquoi c'est risqué : Un inconnu peut retrouver ton domicile et venir t'intimider dans la vraie vie." onclick="toggleLucasItem(this)" class="n2-e1-item w-full text-left p-2 rounded-xl bg-red-950/40 border border-red-500/25 transition cursor-pointer">
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-100"><i class="fa-solid fa-house text-red-400 mr-1.5"></i>Adresse : 12 rue des Lilas</span>
+                                <span class="item-check w-4 h-4 rounded-full border border-red-400/50 flex items-center justify-center text-[10px]"></span>
+                            </div>
+                            <div class="why-box hidden mt-1 pt-1 border-t border-red-400/30 text-[10px] text-red-200"></div>
+                        </button>
+
+                        <button type="button" data-sensitive="true" data-reason="Pourquoi c'est risqué : Cela révèle exactement où tu te trouves tous les jours à la sortie des cours." onclick="toggleLucasItem(this)" class="n2-e1-item w-full text-left p-2 rounded-xl bg-red-950/40 border border-red-500/25 transition cursor-pointer">
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-100"><i class="fa-solid fa-school text-red-400 mr-1.5"></i>Collège : collège Victor-Hugo</span>
+                                <span class="item-check w-4 h-4 rounded-full border border-red-400/50 flex items-center justify-center text-[10px]"></span>
+                            </div>
+                            <div class="why-box hidden mt-1 pt-1 border-t border-red-400/30 text-[10px] text-red-200"></div>
+                        </button>
+
+                        <button type="button" data-sensitive="false" data-reason="Ta date de naissance aide à deviner un mot de passe, mais les 4 autres éléments exposent directement ta sécurité." onclick="toggleLucasItem(this)" class="n2-e1-item w-full text-left p-2 rounded-xl bg-red-950/40 border border-red-500/25 transition cursor-pointer">
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-100"><i class="fa-solid fa-cake-candles text-red-400 mr-1.5"></i>Date de naissance : 15/04/2010</span>
+                                <span class="item-check w-4 h-4 rounded-full border border-red-400/50 flex items-center justify-center text-[10px]"></span>
+                            </div>
+                            <div class="why-box hidden mt-1 pt-1 border-t border-white/10 text-[10px] text-amber-200"></div>
+                        </button>
+
+                        <button type="button" data-sensitive="true" data-reason="Pourquoi c'est risqué : N'importe qui peut suivre tes déplacements en temps réel et savoir quand tu es seul(e)." onclick="toggleLucasItem(this)" class="n2-e1-item w-full text-left p-2 rounded-xl bg-red-950/40 border border-red-500/25 transition cursor-pointer">
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-100"><i class="fa-solid fa-location-crosshairs text-red-400 mr-1.5"></i>Localisation : publiée en direct</span>
+                                <span class="item-check w-4 h-4 rounded-full border border-red-400/50 flex items-center justify-center text-[10px]"></span>
+                            </div>
+                            <div class="why-box hidden mt-1 pt-1 border-t border-red-400/30 text-[10px] text-red-200"></div>
+                        </button>
+
+                        <button type="button" data-sensitive="true" data-reason="Pourquoi c'est risqué : Un mot de passe doit rester secret, et « Lucas2010 » (prénom + année) est ultra facile à pirater." onclick="toggleLucasItem(this)" class="n2-e1-item w-full text-left p-2 rounded-xl bg-red-950/40 border border-red-500/25 transition cursor-pointer">
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-100"><i class="fa-solid fa-key text-red-400 mr-1.5"></i>Mot de passe : Lucas2010</span>
+                                <span class="item-check w-4 h-4 rounded-full border border-red-400/50 flex items-center justify-center text-[10px]"></span>
+                            </div>
+                            <div class="why-box hidden mt-1 pt-1 border-t border-red-400/30 text-[10px] text-red-200"></div>
+                        </button>
+                    </div>
+
+                    <div id="feedback-n2-e1" class="hidden p-3 rounded-2xl leading-relaxed"></div>
+                </div>
+
+                <div class="p-3 bg-black/50 border-t border-red-500/30">
+                    <button type="button" onclick="validateN2E1()" class="w-full py-2.5 rounded-xl bg-red-600 text-white font-extrabold text-xs uppercase cursor-pointer">
+                        Valider les 4 infos risquées
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- N2 - ÉPREUVE 2 : LA PHOTO QUI ÉCHAPPE AU CONTRÔLE -->
+        <div id="modal-n2-e2" class="hidden absolute inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3">
+            <div class="bg-[#2c070e] border border-red-500/50 rounded-3xl w-full max-h-[92%] flex flex-col shadow-2xl overflow-hidden">
+                <div class="p-3.5 bg-black/50 border-b border-red-500/30 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-red-400">Niveau 2 • Épreuve 2</span>
+                        <h3 class="text-sm font-extrabold text-white">La photo qui échappe au contrôle</h3>
+                    </div>
+                    <button type="button" onclick="closeModal('modal-n2-e2')" class="w-7 h-7 rounded-full bg-red-950 text-red-200 flex items-center justify-center cursor-pointer">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                </div>
+
+                <div class="p-3.5 overflow-y-auto space-y-2.5 text-xs">
+                    <div class="bg-black/45 border border-red-500/30 rounded-2xl p-2.5 text-slate-200 leading-relaxed">
+                        <strong class="text-red-400">Situation :</strong> Emma a envoyé une photo intime à quelqu'un en qui elle avait confiance, qui l'a partagée dans un groupe sans son autorisation.
+                    </div>
+
+                    <p class="text-red-200 font-semibold bg-red-500/15 border border-red-500/35 p-2 rounded-xl">
+                        <i class="fa-solid fa-bullseye mr-1 text-red-400"></i>
+                        Ta mission : Retrouve les <strong>4 affirmations vraies</strong> :
+                    </p>
+
+                    <div class="space-y-1.5">
+                        <label class="flex items-start gap-2 p-2 rounded-xl bg-red-950/35 border border-red-500/25 cursor-pointer">
+                            <input type="checkbox" value="A" class="n2-e2-cb mt-0.5 w-4 h-4 accent-red-500">
+                            <span class="text-slate-100"><strong>A.</strong> Emma est responsable de la diffusion.</span>
+                        </label>
+                        <label class="flex items-start gap-2 p-2 rounded-xl bg-red-950/35 border border-red-500/25 cursor-pointer">
+                            <input type="checkbox" value="B" class="n2-e2-cb mt-0.5 w-4 h-4 accent-red-500">
+                            <span class="text-slate-100"><strong>B.</strong> Elle peut demander de l'aide à un adulte de confiance.</span>
+                        </label>
+                        <label class="flex items-start gap-2 p-2 rounded-xl bg-red-950/35 border border-red-500/25 cursor-pointer">
+                            <input type="checkbox" value="C" class="n2-e2-cb mt-0.5 w-4 h-4 accent-red-500">
+                            <span class="text-slate-100"><strong>C.</strong> Elle peut signaler la diffusion de la photo.</span>
+                        </label>
+                        <label class="flex items-start gap-2 p-2 rounded-xl bg-red-950/35 border border-red-500/25 cursor-pointer">
+                            <input type="checkbox" value="D" class="n2-e2-cb mt-0.5 w-4 h-4 accent-red-500">
+                            <span class="text-slate-100"><strong>D.</strong> La personne qui diffuse la photo sans consentement agit de manière abusive.</span>
+                        </label>
+                        <label class="flex items-start gap-2 p-2 rounded-xl bg-red-950/35 border border-red-500/25 cursor-pointer">
+                            <input type="checkbox" value="E" class="n2-e2-cb mt-0.5 w-4 h-4 accent-red-500">
+                            <span class="text-slate-100"><strong>E.</strong> Il faut repartager la photo pour prévenir les autres.</span>
+                        </label>
+                        <label class="flex items-start gap-2 p-2 rounded-xl bg-red-950/35 border border-red-500/25 cursor-pointer">
+                            <input type="checkbox" value="F" class="n2-e2-cb mt-0.5 w-4 h-4 accent-red-500">
+                            <span class="text-slate-100"><strong>F.</strong> Elle peut conserver les éléments utiles au signalement sans transmettre l'image.</span>
+                        </label>
+                    </div>
+
+                    <div id="feedback-n2-e2" class="hidden p-3 rounded-2xl leading-relaxed"></div>
+                </div>
+
+                <div class="p-3 bg-black/50 border-t border-red-500/30">
+                    <button type="button" onclick="validateQCM('n2', 2, ['B','C','D','F'], 4, 'Emma n\'est jamais coupable du partage sans consentement ! Demander de l\'aide, signaler et conserver des preuves sans transmettre l\'image sont les 4 affirmations vraies (B, C, D, F).')" class="w-full py-2.5 rounded-xl bg-red-600 text-white font-extrabold text-xs uppercase cursor-pointer">
+                        Valider tes réponses
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- N2 - ÉPREUVE 3 : L'ATTAQUE DES HATERS -->
+        <div id="modal-n2-e3" class="hidden absolute inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3">
+            <div class="bg-[#2c070e] border border-red-500/50 rounded-3xl w-full max-h-[92%] flex flex-col shadow-2xl overflow-hidden">
+                <div class="p-3.5 bg-black/50 border-b border-red-500/30 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-red-400">Niveau 2 • Épreuve 3</span>
+                        <h3 class="text-sm font-extrabold text-white">L'attaque des haters</h3>
+                    </div>
+                    <button type="button" onclick="closeModal('modal-n2-e3')" class="w-7 h-7 rounded-full bg-red-950 text-red-200 flex items-center justify-center cursor-pointer">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                </div>
+
+                <div class="p-3.5 overflow-y-auto space-y-2.5 text-xs">
+                    <div class="bg-black/45 border border-red-500/30 rounded-2xl p-2.5 text-slate-200 space-y-1.5">
+                        <div><strong class="text-red-400">Situation :</strong> Noah publie une vidéo et reçoit : « T'es nul ! », « Personne ne t'aime ! », « On va se moquer de toi partout ! », « Supprime ton compte ! »</div>
+                    </div>
+
+                    <p class="text-red-200 font-semibold bg-red-500/15 border border-red-500/35 p-2 rounded-xl">
+                        <strong>Étape 1 :</strong> Associe chaque réaction à la bonne catégorie :
+                    </p>
+
+                    <div class="space-y-1.5">
+                        <div class="p-2 rounded-xl bg-red-950/40 border border-red-500/25 space-y-1">
+                            <div class="font-semibold text-white">1. « Faire des captures d'écran des messages »</div>
+                            <select id="n2-e3-cat-1" class="w-full bg-black/60 border border-red-500/40 rounded-lg px-2 py-1 text-[11px] text-slate-100">
+                                <option value="">-- Choisis la catégorie --</option>
+                                <option value="tech">Action technique (Bloquer & signaler)</option>
+                                <option value="preuve">Conservation de preuves</option>
+                                <option value="soutien">Soutien humain (Adulte / 3018)</option>
+                                <option value="piege">Piège à éviter</option>
+                            </select>
+                        </div>
+
+                        <div class="p-2 rounded-xl bg-red-950/40 border border-red-500/25 space-y-1">
+                            <div class="font-semibold text-white">2. « Bloquer les auteurs et signaler les commentaires »</div>
+                            <select id="n2-e3-cat-2" class="w-full bg-black/60 border border-red-500/40 rounded-lg px-2 py-1 text-[11px] text-slate-100">
+                                <option value="">-- Choisis la catégorie --</option>
+                                <option value="tech">Action technique (Bloquer & signaler)</option>
+                                <option value="preuve">Conservation de preuves</option>
+                                <option value="soutien">Soutien humain (Adulte / 3018)</option>
+                                <option value="piege">Piège à éviter</option>
+                            </select>
+                        </div>
+
+                        <div class="p-2 rounded-xl bg-red-950/40 border border-red-500/25 space-y-1">
+                            <div class="font-semibold text-white">3. « En parler à un parent, CPE ou au 3018 »</div>
+                            <select id="n2-e3-cat-3" class="w-full bg-black/60 border border-red-500/40 rounded-lg px-2 py-1 text-[11px] text-slate-100">
+                                <option value="">-- Choisis la catégorie --</option>
+                                <option value="tech">Action technique (Bloquer & signaler)</option>
+                                <option value="preuve">Conservation de preuves</option>
+                                <option value="soutien">Soutien humain (Adulte / 3018)</option>
+                                <option value="piege">Piège à éviter</option>
+                            </select>
+                        </div>
+
+                        <div class="p-2 rounded-xl bg-red-950/40 border border-red-500/25 space-y-1">
+                            <div class="font-semibold text-white">4. « Répondre par d'autres insultes »</div>
+                            <select id="n2-e3-cat-4" class="w-full bg-black/60 border border-red-500/40 rounded-lg px-2 py-1 text-[11px] text-slate-100">
+                                <option value="">-- Choisis la catégorie --</option>
+                                <option value="tech">Action technique (Bloquer & signaler)</option>
+                                <option value="preuve">Conservation de preuves</option>
+                                <option value="soutien">Soutien humain (Adulte / 3018)</option>
+                                <option value="piege">Piège à éviter</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-500/15 border border-amber-400/40 rounded-2xl p-2.5 space-y-1.5">
+                        <div class="font-extrabold text-amber-300">Étape 2 – Question bonus :</div>
+                        <p class="text-white font-semibold">Les commentaires des haters définissent-ils ta valeur ?</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" id="bonus-btn-oui" onclick="selectHaterBonus('OUI')" class="py-1.5 rounded-xl bg-black/45 border border-white/20 font-extrabold text-slate-200 cursor-pointer">OUI</button>
+                            <button type="button" id="bonus-btn-non" onclick="selectHaterBonus('NON')" class="py-1.5 rounded-xl bg-black/45 border border-white/20 font-extrabold text-slate-200 cursor-pointer">NON</button>
+                        </div>
+                    </div>
+
+                    <div id="feedback-n2-e3" class="hidden p-3 rounded-2xl leading-relaxed"></div>
+                </div>
+
+                <div class="p-3 bg-black/50 border-t border-red-500/30">
+                    <button type="button" onclick="validateN2E3()" class="w-full py-2.5 rounded-xl bg-red-600 text-white font-extrabold text-xs uppercase cursor-pointer">
+                        Valider tes réponses
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- N2 - ÉPREUVE 4 : LE COMPTE SÉCURISÉ -->
+        <div id="modal-n2-e4" class="hidden absolute inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3">
+            <div class="bg-[#2c070e] border border-red-500/50 rounded-3xl w-full max-h-[92%] flex flex-col shadow-2xl overflow-hidden">
+                <div class="p-3.5 bg-black/50 border-b border-red-500/30 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-red-400">Niveau 2 • Épreuve 4</span>
+                        <h3 class="text-sm font-extrabold text-white">Le compte sécurisé</h3>
+                    </div>
+                    <button type="button" onclick="closeModal('modal-n2-e4')" class="w-7 h-7 rounded-full bg-red-950 text-red-200 flex items-center justify-center cursor-pointer">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                </div>
+
+                <div class="p-3.5 overflow-y-auto space-y-2.5 text-xs">
+                    <p class="text-red-200 font-semibold bg-red-500/15 border border-red-500/35 p-2 rounded-xl">
+                        <i class="fa-solid fa-bullseye mr-1 text-red-400"></i>
+                        Ta mission : Retrouve les <strong>4 actions</strong> qui permettent de protéger ton compte :
+                    </p>
+
+                    <div class="space-y-1.5">
+                        <label class="flex items-start gap-2 p-2 rounded-xl bg-red-950/35 border border-red-500/25 cursor-pointer">
+                            <input type="checkbox" value="1" class="n2-e4-cb mt-0.5 w-4 h-4 accent-red-500">
+                            <span class="text-slate-100"><strong>1.</strong> Mettre ton compte en privé.</span>
+                        </label>
+                        <label class="flex items-start gap-2 p-2 rounded-xl bg-red-950/35 border border-red-500/25 cursor-pointer">
+                            <input type="checkbox" value="2" class="n2-e4-cb mt-0.5 w-4 h-4 accent-red-500">
+                            <span class="text-slate-100"><strong>2.</strong> Partager ton mot de passe.</span>
+                        </label>
+                        <label class="flex items-start gap-2 p-2 rounded-xl bg-red-950/35 border border-red-500/25 cursor-pointer">
+                            <input type="checkbox" value="3" class="n2-e4-cb mt-0.5 w-4 h-4 accent-red-500">
+                            <span class="text-slate-100"><strong>3.</strong> Activer la double authentification.</span>
+                        </label>
+                        <label class="flex items-start gap-2 p-2 rounded-xl bg-red-950/35 border border-red-500/25 cursor-pointer">
+                            <input type="checkbox" value="4" class="n2-e4-cb mt-0.5 w-4 h-4 accent-red-500">
+                            <span class="text-slate-100"><strong>4.</strong> Accepter toutes les demandes d'inconnus.</span>
+                        </label>
+                        <label class="flex items-start gap-2 p-2 rounded-xl bg-red-950/35 border border-red-500/25 cursor-pointer">
+                            <input type="checkbox" value="5" class="n2-e4-cb mt-0.5 w-4 h-4 accent-red-500">
+                            <span class="text-slate-100"><strong>5.</strong> Désactiver la géolocalisation publique.</span>
+                        </label>
+                        <label class="flex items-start gap-2 p-2 rounded-xl bg-red-950/35 border border-red-500/25 cursor-pointer">
+                            <input type="checkbox" value="6" class="n2-e4-cb mt-0.5 w-4 h-4 accent-red-500">
+                            <span class="text-slate-100"><strong>6.</strong> Utiliser un mot de passe solide et unique.</span>
+                        </label>
+                    </div>
+
+                    <div id="feedback-n2-e4" class="hidden p-3 rounded-2xl leading-relaxed"></div>
+                </div>
+
+                <div class="p-3 bg-black/50 border-t border-red-500/30">
+                    <button type="button" onclick="validateQCM('n2', 4, ['1','3','5','6'], 4, 'Top ! Compte en privé (1), double authentification (3), géolocalisation désactivée (5) et mot de passe solide et unique (6) verrouillent ton compte.')" class="w-full py-2.5 rounded-xl bg-red-600 text-white font-extrabold text-xs uppercase cursor-pointer">
+                        Valider tes réponses
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODALE SCÉNARIO DYNAMIQUE -->
+        <div id="scenario-modal" class="hidden absolute inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+            <div id="scenario-modal-card" class="bg-[#1e293b] border border-sky-500/40 rounded-3xl w-full p-4 shadow-2xl space-y-3.5">
+                <div class="flex items-center justify-between border-b border-white/15 pb-2.5">
+                    <h3 id="scenario-modal-title" class="text-sm font-extrabold text-white flex items-center gap-2"></h3>
+                    <button type="button" onclick="closeModal('scenario-modal')" class="w-7 h-7 rounded-full bg-white/10 text-slate-200 flex items-center justify-center cursor-pointer">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                </div>
+                <div id="scenario-modal-body" class="space-y-2.5 text-xs text-slate-200 leading-relaxed"></div>
+                <button type="button" id="scenario-modal-cta" onclick="closeModal('scenario-modal')" class="w-full py-2.5 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-xs uppercase cursor-pointer">
+                    C'est parti !
+                </button>
+            </div>
+        </div>
+
+        <!-- MODALE TEMPS ÉCOULÉ -->
+        <div id="timeout-modal" class="hidden absolute inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-[#1e293b] border border-amber-500/50 rounded-3xl w-full p-4 shadow-2xl space-y-3 text-center">
+                <div class="w-11 h-11 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl mx-auto">
+                    <i class="fa-solid fa-hourglass-end"></i>
+                </div>
+                <h3 id="timeout-title" class="text-base font-extrabold text-white">Le temps imparti est écoulé !</h3>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    Pas de panique ! Tu peux continuer à résoudre les énigmes pour trouver le code secret et sécuriser ton compte, ou relancer le chrono.
+                </p>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeModal('timeout-modal')" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs cursor-pointer">
+                        Continuer
+                    </button>
+                    <button type="button" onclick="resetCurrentLevel()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-white font-bold text-xs cursor-pointer">
+                        Recommencer
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- =========================================================================
+         LOGIQUE JAVASCRIPT COMPLÈTE (ACCUEIL + ESCAPE GAME + SOS AMIE)
+    ========================================================================== -->
+    <script>
+        // --- HORLOGE SMARTPHONE EN TEMPS RÉEL ---
+        function updateSmartphoneClock() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const timeStr = `${hh}:${mm}`;
+            const statusClock = document.getElementById('status-clock');
+            const homeClock = document.getElementById('home-big-clock');
+            if (statusClock) statusClock.textContent = timeStr;
+            if (homeClock) homeClock.textContent = timeStr;
+        }
+
+        // --- NAVIGATION ENTRE L'ACCUEIL FAUX TÉLÉPHONE ET LES 2 JEUX ---
+        function goHome() {
+            playTone('click');
+            document.body.classList.remove('theme-level-2');
+            document.getElementById('view-escape').classList.add('view-hidden');
+            document.getElementById('view-sos').classList.add('view-hidden');
+            document.getElementById('view-home').classList.remove('view-hidden');
+            gameState.timerRunning = false;
+        }
+
+        function launchApp(appName) {
+            playTone('switch');
+            document.getElementById('view-home').classList.add('view-hidden');
+            if (appName === 'escape') {
+                document.getElementById('view-sos').classList.add('view-hidden');
+                document.getElementById('view-escape').classList.remove('view-hidden');
+                switchLevel(gameState.currentLevel);
+            } else if (appName === 'sos') {
+                document.body.classList.remove('theme-level-2');
+                document.getElementById('view-escape').classList.add('view-hidden');
+                document.getElementById('view-sos').classList.remove('view-hidden');
+                renderSosConversation();
+            }
+        }
+
+        // --- CONFIGURATION ESCAPE GAME (100% TUTOIEMENT) ---
+        const LEVELS_CONFIG = {
+            1: {
+                title: "GARDE LE CONTRÔLE !",
+                subtitle: "Niveau 1 • Sécurise ton compte",
+                duration: 600,
+                code: "433",
+                enigmasCount: 3,
+                enigmas: [
+                    { num: 1, title: "Énigme 1", hint: "Profil public", icon: "fa-user-shield", modalId: "modal-n1-e1" },
+                    { num: 2, title: "Énigme 2", hint: "Photo privée", icon: "fa-eye-slash", modalId: "modal-n1-e2" },
+                    { num: 3, title: "Énigme 3", hint: "Anti-haters", icon: "fa-comment-slash", modalId: "modal-n1-e3" }
+                ],
+                scenarioHtml: `
+                    <p>Tu es chargé(e) de sécuriser un compte sur les réseaux sociaux.</p>
+                    <p>Des infos personnelles ont été dévoilées, une photo intime a été partagée sans autorisation et des haters postent des commentaires blessants.</p>
+                    <p class="font-semibold text-sky-300 bg-sky-500/15 border border-sky-500/30 p-2.5 rounded-2xl">
+                        Tu as 10 minutes pour résoudre les 3 énigmes et trouver le code secret qui permettra de sécuriser ton compte !
+                    </p>
+                `
+            },
+            2: {
+                title: "DERRIÈRE L'ÉCRAN : SAUVE TON IDENTITÉ !",
+                subtitle: "Niveau 2 • Alerte piratage",
+                duration: 900,
+                code: "4434",
+                enigmasCount: 4,
+                enigmas: [
+                    { num: 1, title: "Épreuve 1", hint: "Profil Lucas", icon: "fa-id-card-clip", modalId: "modal-n2-e1" },
+                    { num: 2, title: "Épreuve 2", hint: "Photo groupe", icon: "fa-images", modalId: "modal-n2-e2" },
+                    { num: 3, title: "Épreuve 3", hint: "Attaque haters", icon: "fa-comments", modalId: "modal-n2-e3" },
+                    { num: 4, title: "Épreuve 4", hint: "Compte sécurisé", icon: "fa-shield-halved", modalId: "modal-n2-e4" }
+                ],
+                scenarioHtml: `
+                    <p>« Ton compte sur les réseaux sociaux vient d'être piraté ! Tes infos perso sont accessibles, une photo privée circule sans ton accord et les messages haineux s'enchaînent.</p>
+                    <p class="font-semibold text-red-200 bg-red-500/20 border border-red-500/40 p-2.5 rounded-2xl">
+                        Tu as 15 minutes pour résoudre les 4 épreuves et retrouver le code qui permettra de sécuriser ton compte.<br><br>
+                        Attention, chaque épreuve te donnera un indice indispensable pour réussir ta mission ! »
+                    </p>
+                `
+            }
+        };
+
+        const gameState = {
+            currentLevel: 1,
+            levels: {
+                1: { solved: { 1: false, 2: false, 3: false }, digits: [0, 0, 0], timeRemaining: 600, completed: false },
+                2: { solved: { 1: false, 2: false, 3: false, 4: false }, digits: [0, 0, 0, 0], timeRemaining: 900, completed: false, haterBonusChoice: null }
+            },
+            timerRunning: false,
+            timerInterval: null,
+            soundEnabled: true,
+            screen3Timeout: null
+        };
+
+        // --- SYNTHÉTISEUR AUDIO (Tone.js) ---
+        let synth = null;
+        function playTone(type) {
+            if (!gameState.soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') Tone.start();
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                    synth.volume.value = -11;
+                }
+                const now = Tone.now();
+                if (type === 'click') {
+                    synth.triggerAttackRelease("C5", "32n", now);
+                } else if (type === 'switch') {
+                    synth.triggerAttackRelease("G4", "32n", now);
+                    synth.triggerAttackRelease("D5", "32n", now + 0.06);
+                } else if (type === 'msg') {
+                    synth.triggerAttackRelease("E5", "32n", now);
+                    synth.triggerAttackRelease("A5", "32n", now + 0.07);
+                } else if (type === 'success') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "16n", now);
+                } else if (type === 'error') {
+                    synth.triggerAttackRelease(["E3", "Bb2"], "8n", now);
+                } else if (type === 'unlock') {
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.12);
+                    synth.triggerAttackRelease("G5", "16n", now + 0.24);
+                    synth.triggerAttackRelease(["C6", "E6", "G6"], "4n", now + 0.36);
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            document.getElementById('sound-icon').className = gameState.soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark text-slate-500';
+        }
+
+        // --- CHRONOMÈTRE ESCAPE GAME ---
+        function startTimer() {
+            if (gameState.timerInterval) clearInterval(gameState.timerInterval);
+            gameState.timerInterval = setInterval(() => {
+                const lvlState = gameState.levels[gameState.currentLevel];
+                if (gameState.timerRunning && lvlState.timeRemaining > 0) {
+                    lvlState.timeRemaining--;
+                    updateTimerDisplay();
+                    if (lvlState.timeRemaining === 0) {
+                        gameState.timerRunning = false;
+                        updateTimerButtonUI();
+                        const minsTotal = LEVELS_CONFIG[gameState.currentLevel].duration / 60;
+                        document.getElementById('timeout-title').textContent = `Les ${minsTotal} minutes sont écoulées !`;
+                        openModal('timeout-modal');
+                    }
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const secsTotal = gameState.levels[gameState.currentLevel].timeRemaining;
+            const mins = Math.floor(secsTotal / 60);
+            const secs = secsTotal % 60;
+            const display = document.getElementById('timer-display');
+            display.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            display.classList.toggle('text-amber-300', secsTotal <= 60);
+            display.classList.toggle('text-white', secsTotal > 60);
+        }
+
+        function toggleTimer() {
+            gameState.timerRunning = !gameState.timerRunning;
+            updateTimerButtonUI();
+            playTone('click');
+        }
+
+        function updateTimerButtonUI() {
+            document.getElementById('timer-icon').className = gameState.timerRunning ? 'fa-solid fa-pause' : 'fa-solid fa-play text-emerald-400';
+        }
+
+        // --- BASCULEMENT ENTRE NIVEAU 1 ET NIVEAU 2 ---
+        function switchLevel(targetLevel) {
+            if (gameState.screen3Timeout) {
+                clearTimeout(gameState.screen3Timeout);
+                gameState.screen3Timeout = null;
+            }
+            const isSwitching = gameState.currentLevel !== targetLevel;
+            gameState.currentLevel = targetLevel;
+            if (isSwitching) playTone('switch');
+
+            const cfg = LEVELS_CONFIG[targetLevel];
+            const isLevel2 = targetLevel === 2;
+
+            document.body.classList.toggle('theme-level-2', isLevel2);
+
+            const slider = document.getElementById('level-slider');
+            const tab1 = document.getElementById('tab-level-1');
+            const tab2 = document.getElementById('tab-level-2');
+            if (isLevel2) {
+                slider.style.transform = 'translateX(100%)';
+                slider.className = 'level-pill-slider absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-lg bg-gradient-to-r from-red-600 to-rose-700 shadow';
+                tab2.classList.replace('text-slate-300', 'text-white');
+                tab1.classList.replace('text-white', 'text-slate-300');
+            } else {
+                slider.style.transform = 'translateX(0%)';
+                slider.className = 'level-pill-slider absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-lg bg-gradient-to-r from-sky-500 to-blue-600 shadow';
+                tab1.classList.replace('text-slate-300', 'text-white');
+                tab2.classList.replace('text-white', 'text-slate-300');
+            }
+
+            document.getElementById('header-title').textContent = cfg.title;
+            const subtitle = document.getElementById('header-subtitle');
+            subtitle.textContent = cfg.subtitle;
+            subtitle.className = `text-[10px] font-medium truncate ${isLevel2 ? 'text-red-400' : 'text-sky-400'}`;
+
+            document.getElementById('timer-clock-icon').className = `fa-regular fa-clock text-[10px] ${isLevel2 ? 'text-red-400' : 'text-sky-400'}`;
+            document.getElementById('scenario-btn').className = `px-2 py-1 rounded-lg text-[10px] font-bold cursor-pointer ${isLevel2 ? 'bg-red-500/20 text-red-200 border border-red-500/40' : 'bg-sky-500/20 text-sky-300 border border-sky-500/35'}`;
+
+            document.getElementById('scenario-modal-card').className = `rounded-3xl w-full p-4 shadow-2xl space-y-3.5 ${isLevel2 ? 'bg-[#2c070e] border border-red-500/50' : 'bg-[#1e293b] border border-sky-500/40'}`;
+            document.getElementById('scenario-modal-title').innerHTML = `<i class="fa-solid ${isLevel2 ? 'fa-triangle-exclamation text-red-400' : 'fa-shield-halved text-sky-400'}"></i><span>Ta Mission – Niveau ${targetLevel}</span>`;
+            document.getElementById('scenario-modal-body').innerHTML = cfg.scenarioHtml;
+            document.getElementById('scenario-modal-cta').className = `w-full py-2.5 rounded-xl font-extrabold text-xs uppercase cursor-pointer ${isLevel2 ? 'bg-red-600 text-white' : 'bg-sky-500 text-slate-950'}`;
+
+            document.getElementById('pulse-dot').className = `w-2 h-2 rounded-full animate-pulse ${isLevel2 ? 'bg-red-400' : 'bg-sky-400'}`;
+            document.getElementById('step1-label').textContent = `Étape 1 : Résous les ${cfg.enigmasCount} énigmes`;
+            document.getElementById('step2-lock-icon').className = `fa-solid fa-lock ${isLevel2 ? 'text-red-400' : 'text-sky-400'}`;
+
+            const accentHex = isLevel2 ? '#ef4444' : '#38bdf8';
+            document.getElementById('padlock-body-rect').setAttribute('stroke', accentHex);
+            document.getElementById('padlock-keyhole-circle').setAttribute('stroke', accentHex);
+            document.getElementById('padlock-keyhole-slot').setAttribute('stroke', accentHex);
+            document.getElementById('padlock-glow-stop').setAttribute('stop-color', accentHex);
+
+            document.getElementById('unlock-submit-btn').className = `w-full max-w-[290px] py-3 px-5 rounded-2xl text-white font-extrabold text-xs tracking-wider uppercase shadow-lg transition transform active:scale-95 flex items-center justify-center gap-2 cursor-pointer ${isLevel2 ? 'bg-gradient-to-r from-red-600 to-rose-700' : 'bg-gradient-to-r from-sky-500 to-blue-600'}`;
+
+            renderEnigmaCircles();
+            renderDigitSelectors();
+            updateProgressBadge();
+            hideCodeError();
+
+            document.getElementById('screen-2').classList.add('view-hidden');
+            document.getElementById('screen-3').classList.add('view-hidden');
+            document.getElementById('screen-1').classList.remove('view-hidden');
+
+            gameState.timerRunning = true;
+            updateTimerDisplay();
+            updateTimerButtonUI();
+        }
+
+        function renderEnigmaCircles() {
+            const lvl = gameState.currentLevel;
+            const cfg = LEVELS_CONFIG[lvl];
+            const lvlState = gameState.levels[lvl];
+            const isLevel2 = lvl === 2;
+            const grid = document.getElementById('enigmas-grid');
+
+            grid.className = isLevel2
+                ? 'grid grid-cols-4 gap-2 place-items-center my-1'
+                : 'grid grid-cols-3 gap-2.5 place-items-center my-1';
+
+            grid.innerHTML = cfg.enigmas.map(e => {
+                const isSolved = lvlState.solved[e.num];
+                const sizeClass = isLevel2 ? 'w-[74px] h-[74px]' : 'w-[86px] h-[86px]';
+                const iconColor = isLevel2 ? 'text-red-400' : 'text-sky-400';
+                const solvedDigit = cfg.code[e.num - 1];
+
+                return `
+                    <button type="button" onclick="openModal('${e.modalId}')" 
+                        class="enigma-btn ${isSolved ? 'enigma-solved' : ''} relative ${sizeClass} rounded-full border-2 flex flex-col items-center justify-center p-1.5 text-center cursor-pointer">
+                        <span class="absolute -top-1 -right-1 w-5 h-5 rounded-full ${isSolved ? 'bg-emerald-500 border-emerald-200 text-slate-950 font-black' : 'bg-black/75 border-white/25 text-slate-300 font-bold'} border flex items-center justify-center text-[10px]">
+                            ${isSolved ? '<i class="fa-solid fa-check"></i>' : e.num}
+                        </span>
+                        <i class="fa-solid ${e.icon} text-base ${isSolved ? 'text-emerald-400' : iconColor} mb-0.5"></i>
+                        <span class="text-[10px] font-bold text-white leading-tight">${e.title}</span>
+                        <span class="text-[9px] font-semibold ${isSolved ? 'text-emerald-400 font-extrabold' : 'text-slate-300/80'}">
+                            ${isSolved ? `Chiffre : ${solvedDigit}` : e.hint}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function updateProgressBadge() {
+            const lvl = gameState.currentLevel;
+            const cfg = LEVELS_CONFIG[lvl];
+            const lvlState = gameState.levels[lvl];
+            const isLevel2 = lvl === 2;
+            const solvedCount = Object.values(lvlState.solved).filter(Boolean).length;
+            const badge = document.getElementById('progress-badge');
+            badge.textContent = `${solvedCount} / ${cfg.enigmasCount} résolues`;
+            badge.className = solvedCount === cfg.enigmasCount
+                ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
+                : `text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/40 border border-white/15 ${isLevel2 ? 'text-red-400' : 'text-sky-400'}`;
+        }
+
+        function renderDigitSelectors() {
+            const lvl = gameState.currentLevel;
+            const lvlState = gameState.levels[lvl];
+            const isLevel2 = lvl === 2;
+            const container = document.getElementById('digits-container');
+            const chevronColor = isLevel2 ? 'text-red-400' : 'text-sky-400';
+
+            container.innerHTML = lvlState.digits.map((val, idx) => `
+                <div class="flex flex-col items-center panel-surface border border-white/20 rounded-2xl p-1 shadow-lg">
+                    <button type="button" onclick="adjustDigit(${idx}, 1)" class="w-10 h-7 rounded-lg bg-black/35 ${chevronColor} flex items-center justify-center text-xs active:scale-90 cursor-pointer">
+                        <i class="fa-solid fa-chevron-up"></i>
+                    </button>
+                    <input id="digit-${idx}" type="text" inputmode="numeric" maxlength="1" value="${val}" oninput="sanitizeDigitInput(this, ${idx})" class="w-10 h-10 text-center bg-transparent text-xl font-black text-white focus:outline-none">
+                    <button type="button" onclick="adjustDigit(${idx}, -1)" class="w-10 h-7 rounded-lg bg-black/35 ${chevronColor} flex items-center justify-center text-xs active:scale-90 cursor-pointer">
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function adjustDigit(index, delta) {
+            playTone('click');
+            const lvlState = gameState.levels[gameState.currentLevel];
+            const nextVal = (lvlState.digits[index] + delta + 10) % 10;
+            lvlState.digits[index] = nextVal;
+            document.getElementById(`digit-${index}`).value = nextVal;
+            hideCodeError();
+        }
+
+        function sanitizeDigitInput(input, index) {
+            const clean = input.value.replace(/[^0-9]/g, '');
+            const finalDigit = clean === '' ? 0 : parseInt(clean.slice(-1), 10);
+            input.value = finalDigit;
+            gameState.levels[gameState.currentLevel].digits[index] = finalDigit;
+            hideCodeError();
+        }
+
+        function hideCodeError() {
+            const err = document.getElementById('code-error-msg');
+            err.classList.remove('opacity-100');
+            err.classList.add('opacity-0');
+        }
+
+        function openModal(id) {
+            playTone('click');
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            playTone('click');
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        // --- VALIDATIONS DES ÉNIGMES ESCAPE GAME ---
+        function toggleProfileItem(btn, levelPrefix) {
+            playTone('click');
+            const isSelected = btn.classList.toggle('selected-item');
+            const checkBox = btn.querySelector('.item-check');
+            const isN2 = levelPrefix === 'n2';
+            if (isSelected) {
+                btn.classList.add(isN2 ? 'bg-red-500/25' : 'bg-sky-500/20', isN2 ? 'border-red-400' : 'border-sky-400');
+                checkBox.classList.add(isN2 ? 'bg-red-500' : 'bg-sky-500', isN2 ? 'border-red-400' : 'border-sky-400', isN2 ? 'text-white' : 'text-slate-950');
+                checkBox.innerHTML = '<i class="fa-solid fa-check text-[10px]"></i>';
+            } else {
+                btn.classList.remove('bg-red-500/25', 'bg-sky-500/20', 'border-red-400', 'border-sky-400');
+                checkBox.classList.remove('bg-red-500', 'bg-sky-500', 'border-red-400', 'border-sky-400', 'text-white', 'text-slate-950');
+                checkBox.innerHTML = '';
+            }
+        }
+
+        function validateN1E1() {
+            const items = document.querySelectorAll('.n1-e1-item');
+            let sensitive = 0, nonSensitive = 0;
+            items.forEach(item => {
+                if (item.classList.contains('selected-item')) {
+                    item.dataset.sensitive === 'true' ? sensitive++ : nonSensitive++;
+                }
+            });
+            const feedback = document.getElementById('feedback-n1-e1');
+            feedback.classList.remove('hidden');
+            if (sensitive === 4 && nonSensitive === 0) {
+                playTone('success');
+                feedback.className = 'p-3 rounded-2xl text-xs leading-relaxed bg-emerald-500/20 border border-emerald-400/50 text-emerald-100';
+                feedback.innerHTML = `<div class="font-extrabold text-emerald-300 mb-1">Bravo ! Tu as tout bon.</div><p class="mb-1.5">Ton adresse, ton établissement, ta date de naissance et ta localisation en direct permettent à des inconnus de te retrouver.</p><span class="inline-block px-2.5 py-0.5 rounded-lg bg-emerald-500 text-slate-950 font-black">Chiffre obtenu : 4</span>`;
+                markSolved(1, 1);
+            } else {
+                playTone('error');
+                feedback.className = 'p-3 rounded-2xl text-xs leading-relaxed bg-rose-500/20 border border-rose-400/50 text-rose-200';
+                feedback.innerHTML = `<strong>Pas tout à fait !</strong> Sélectionne uniquement les <strong>4 informations personnelles</strong> risquées.`;
+            }
+        }
+
+        function toggleLucasItem(btn) {
+            playTone('click');
+            const isSelected = btn.classList.toggle('selected-item');
+            const checkBox = btn.querySelector('.item-check');
+            const whyBox = btn.querySelector('.why-box');
+            const isSensitive = btn.dataset.sensitive === 'true';
+            if (isSelected) {
+                btn.classList.add(isSensitive ? 'bg-red-500/25' : 'bg-amber-500/15', isSensitive ? 'border-red-400' : 'border-amber-400/60');
+                checkBox.classList.add(isSensitive ? 'bg-red-500' : 'bg-amber-500', isSensitive ? 'border-red-400' : 'border-amber-400', 'text-white');
+                checkBox.innerHTML = '<i class="fa-solid fa-check text-[9px]"></i>';
+                whyBox.textContent = btn.dataset.reason;
+                whyBox.classList.remove('hidden');
+            } else {
+                btn.classList.remove('bg-red-500/25', 'bg-amber-500/15', 'border-red-400', 'border-amber-400/60');
+                checkBox.classList.remove('bg-red-500', 'bg-amber-500', 'border-red-400', 'border-amber-400', 'text-white');
+                checkBox.innerHTML = '';
+                whyBox.classList.add('hidden');
+            }
+        }
+
+        function validateN2E1() {
+            const items = document.querySelectorAll('.n2-e1-item');
+            let sensitive = 0, nonSensitive = 0;
+            items.forEach(item => {
+                if (item.classList.contains('selected-item')) {
+                    item.dataset.sensitive === 'true' ? sensitive++ : nonSensitive++;
+                }
+            });
+            const feedback = document.getElementById('feedback-n2-e1');
+            feedback.classList.remove('hidden');
+            if (sensitive === 4 && nonSensitive === 0) {
+                playTone('success');
+                feedback.className = 'p-3 rounded-2xl text-xs leading-relaxed bg-emerald-500/20 border border-emerald-400/50 text-emerald-100';
+                feedback.innerHTML = `<div class="font-extrabold text-emerald-300 mb-1">Analyse parfaite !</div><p class="mb-1.5">Tu as repéré les 4 infos critiques : adresse, établissement scolaire, localisation en direct et mot de passe.</p><span class="inline-block px-2.5 py-0.5 rounded-lg bg-emerald-500 text-slate-950 font-black">Indice obtenu : 4</span>`;
+                markSolved(2, 1);
+            } else {
+                playTone('error');
+                feedback.className = 'p-3 rounded-2xl text-xs leading-relaxed bg-amber-500/20 border border-amber-400/50 text-amber-100';
+                feedback.innerHTML = `<strong>Vérifie ta sélection !</strong> Entoure uniquement les <strong>4 infos particulièrement risquées</strong> : adresse, collège, localisation en direct et mot de passe.`;
+            }
+        }
+
+        function selectHaterBonus(choice) {
+            playTone('click');
+            gameState.levels[2].haterBonusChoice = choice;
+            document.getElementById('bonus-btn-oui').className = choice === 'OUI'
+                ? 'py-1.5 rounded-xl bg-red-600 border border-red-300 font-extrabold text-white cursor-pointer'
+                : 'py-1.5 rounded-xl bg-black/45 border border-white/20 font-extrabold text-slate-200 cursor-pointer';
+            document.getElementById('bonus-btn-non').className = choice === 'NON'
+                ? 'py-1.5 rounded-xl bg-emerald-500 border border-emerald-200 font-extrabold text-slate-950 cursor-pointer'
+                : 'py-1.5 rounded-xl bg-black/45 border border-white/20 font-extrabold text-slate-200 cursor-pointer';
+        }
+
+        function validateN2E3() {
+            const c1 = document.getElementById('n2-e3-cat-1').value;
+            const c2 = document.getElementById('n2-e3-cat-2').value;
+            const c3 = document.getElementById('n2-e3-cat-3').value;
+            const c4 = document.getElementById('n2-e3-cat-4').value;
+            const bonus = gameState.levels[2].haterBonusChoice;
+            const feedback = document.getElementById('feedback-n2-e3');
+            feedback.classList.remove('hidden');
+
+            if (c1 === 'preuve' && c2 === 'tech' && c3 === 'soutien' && c4 === 'piege' && bonus === 'NON') {
+                playTone('success');
+                feedback.className = 'p-3 rounded-2xl text-xs leading-relaxed bg-emerald-500/20 border border-emerald-400/50 text-emerald-100';
+                feedback.innerHTML = `<div class="font-extrabold text-emerald-300 mb-1">Mission réussie !</div><p class="mb-1.5">Toutes les réactions sont bien classées et <strong>NON</strong>, les insultes des haters ne définissent jamais ta valeur !</p><span class="inline-block px-2.5 py-0.5 rounded-lg bg-emerald-500 text-slate-950 font-black">Indice obtenu : 3</span>`;
+                markSolved(2, 3);
+            } else {
+                playTone('error');
+                feedback.className = 'p-3 rounded-2xl text-xs leading-relaxed bg-amber-500/20 border border-amber-400/50 text-amber-100';
+                feedback.innerHTML = `<strong>Presque !</strong> Vérifie les 4 catégories de réactions et n'oublie pas la question bonus (réponse : <strong>NON</strong>).`;
+            }
+        }
+
+        function validateQCM(levelPrefix, enigmaNum, expectedLetters, obtainedDigit, explanationText) {
+            const checkboxes = document.querySelectorAll(`.${levelPrefix}-e${enigmaNum}-cb`);
+            const selected = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.value).sort();
+            const expectedSorted = [...expectedLetters].sort();
+            const isCorrect = selected.length === expectedSorted.length && selected.every((val, idx) => val === expectedSorted[idx]);
+
+            const feedback = document.getElementById(`feedback-${levelPrefix}-e${enigmaNum}`);
+            feedback.classList.remove('hidden');
+
+            if (isCorrect) {
+                playTone('success');
+                feedback.className = 'p-3 rounded-2xl text-xs leading-relaxed bg-emerald-500/20 border border-emerald-400/50 text-emerald-100';
+                feedback.innerHTML = `<div class="font-extrabold text-emerald-300 mb-1">Excellentes réponses !</div><p class="mb-1.5">${explanationText}</p><span class="inline-block px-2.5 py-0.5 rounded-lg bg-emerald-500 text-slate-950 font-black">Chiffre obtenu : ${obtainedDigit}</span>`;
+                markSolved(levelPrefix === 'n1' ? 1 : 2, enigmaNum);
+            } else {
+                playTone('error');
+                feedback.className = 'p-3 rounded-2xl text-xs leading-relaxed bg-amber-500/20 border border-amber-400/50 text-amber-100';
+                feedback.innerHTML = `<strong>Attention aux pièges !</strong> Sélectionne exactement les <strong>${expectedLetters.length} bonnes propositions</strong>.`;
+            }
+        }
+
+        function markSolved(level, enigmaNum) {
+            gameState.levels[level].solved[enigmaNum] = true;
+            if (gameState.currentLevel === level) {
+                renderEnigmaCircles();
+                updateProgressBadge();
+            }
+        }
+
+        function verifyFinalCode() {
+            const lvl = gameState.currentLevel;
+            const cfg = LEVELS_CONFIG[lvl];
+            const lvlState = gameState.levels[lvl];
+            if (lvlState.digits.join('') === cfg.code) {
+                lvlState.completed = true;
+                triggerUnlockSequence();
+            } else {
+                playTone('error');
+                const padlockContainer = document.getElementById('padlock-container');
+                const bodyRect = document.getElementById('padlock-body-rect');
+                const err = document.getElementById('code-error-msg');
+                padlockContainer.classList.remove('animate-shake');
+                void padlockContainer.offsetWidth;
+                padlockContainer.classList.add('animate-shake');
+                bodyRect.setAttribute('stroke', '#fbbf24');
+                err.classList.remove('opacity-0');
+                err.classList.add('opacity-100');
+                setTimeout(() => bodyRect.setAttribute('stroke', lvl === 2 ? '#ef4444' : '#38bdf8'), 700);
+            }
+        }
+
+        function triggerUnlockSequence() {
+            playTone('unlock');
+            gameState.timerRunning = false;
+            updateTimerButtonUI();
+            const lvl = gameState.currentLevel;
+            const cfg = LEVELS_CONFIG[lvl];
+            const lvlState = gameState.levels[lvl];
+            const elapsedSeconds = cfg.duration - lvlState.timeRemaining;
+            const eMins = Math.floor(elapsedSeconds / 60);
+            const eSecs = elapsedSeconds % 60;
+
+            document.getElementById('validated-code-display').textContent = cfg.code;
+            document.getElementById('validated-level-title').textContent = lvl === 2 ? "IDENTITÉ SAUVÉE • COMPTE SÉCURISÉ !" : "NIVEAU 1 RÉUSSI • COMPTE SÉCURISÉ !";
+            document.getElementById('final-time-summary').textContent = `Tu as réussi en ${eMins} min ${String(eSecs).padStart(2, '0')} s !`;
+
+            const shackle = document.getElementById('padlock-shackle-screen2');
+            shackle.classList.remove('shackle-unlocked');
+            document.getElementById('screen-1').classList.add('view-hidden');
+            document.getElementById('screen-2').classList.remove('view-hidden');
+
+            setTimeout(() => {
+                shackle.classList.add('shackle-unlocked');
+                spawnConfetti();
+            }, 220);
+
+            if (gameState.screen3Timeout) clearTimeout(gameState.screen3Timeout);
+            gameState.screen3Timeout = setTimeout(() => goToScreen3(), 2800);
+        }
+
+        function spawnConfetti() {
+            const container = document.getElementById('confetti-container');
+            container.innerHTML = '';
+            const colors = ['#10b981', '#38bdf8', '#fbbf24', '#f87171', '#34d399'];
+            for (let i = 0; i < 42; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.backgroundColor = colors[i % colors.length];
+                piece.style.left = '50%';
+                piece.style.top = '42%';
+                const angle = Math.random() * Math.PI * 2;
+                const distance = 80 + Math.random() * 170;
+                piece.style.setProperty('--tx', Math.cos(angle) * distance + 'px');
+                piece.style.setProperty('--ty', Math.sin(angle) * distance + 'px');
+                container.appendChild(piece);
+            }
+        }
+
+        function goToScreen3() {
+            if (gameState.screen3Timeout) {
+                clearTimeout(gameState.screen3Timeout);
+                gameState.screen3Timeout = null;
+            }
+            const isLevel1 = gameState.currentLevel === 1;
+            document.getElementById('screen3-congrats-title').textContent = isLevel1
+                ? "Bravo ! Tu as réussi le Niveau 1 et sécurisé ton identité numérique !"
+                : "Bravo ! Tu as déjoué le piratage du Niveau 2 et sauvé ton identité numérique !";
+
+            document.getElementById('next-level-btn').classList.toggle('hidden', !isLevel1);
+            document.getElementById('screen3-debriefing-block').classList.toggle('hidden', isLevel1);
+            document.getElementById('screen-2').classList.add('view-hidden');
+            document.getElementById('screen-3').classList.remove('view-hidden');
+        }
+
+        function resetCurrentLevel() {
+            playTone('click');
+            const lvl = gameState.currentLevel;
+            const cfg = LEVELS_CONFIG[lvl];
+            if (lvl === 1) {
+                gameState.levels[1] = { solved: { 1: false, 2: false, 3: false }, digits: [0, 0, 0], timeRemaining: cfg.duration, completed: false };
+                document.querySelectorAll('.n1-e1-item').forEach(btn => {
+                    btn.classList.remove('selected-item', 'bg-sky-500/20', 'border-sky-400');
+                    const cb = btn.querySelector('.item-check');
+                    cb.classList.remove('bg-sky-500', 'border-sky-400', 'text-slate-950');
+                    cb.innerHTML = '';
+                });
+                document.querySelectorAll('.n1-e2-cb, .n1-e3-cb').forEach(cb => cb.checked = false);
+                ['feedback-n1-e1', 'feedback-n1-e2', 'feedback-n1-e3'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            } else {
+                gameState.levels[2] = { solved: { 1: false, 2: false, 3: false, 4: false }, digits: [0, 0, 0, 0], timeRemaining: cfg.duration, completed: false, haterBonusChoice: null };
+                document.querySelectorAll('.n2-e1-item').forEach(btn => {
+                    btn.classList.remove('selected-item', 'bg-red-500/25', 'bg-amber-500/15', 'border-red-400', 'border-amber-400/60');
+                    const cb = btn.querySelector('.item-check');
+                    cb.classList.remove('bg-red-500', 'bg-amber-500', 'border-red-400', 'border-amber-400', 'text-white');
+                    cb.innerHTML = '';
+                    const why = btn.querySelector('.why-box');
+                    if (why) why.classList.add('hidden');
+                });
+                ['n2-e3-cat-1', 'n2-e3-cat-2', 'n2-e3-cat-3', 'n2-e3-cat-4'].forEach(id => document.getElementById(id).value = '');
+                document.getElementById('bonus-btn-oui').className = 'py-1.5 rounded-xl bg-black/45 border border-white/20 font-extrabold text-slate-200 cursor-pointer';
+                document.getElementById('bonus-btn-non').className = 'py-1.5 rounded-xl bg-black/45 border border-white/20 font-extrabold text-slate-200 cursor-pointer';
+                document.querySelectorAll('.n2-e2-cb, .n2-e4-cb').forEach(cb => cb.checked = false);
+                ['feedback-n2-e1', 'feedback-n2-e2', 'feedback-n2-e3', 'feedback-n2-e4'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            }
+            closeModal('timeout-modal');
+            switchLevel(lvl);
+        }
+
+        // =========================================================================
+        // JEU 2 : « SOS AMIE » STYLE WHATSAPP (TON FAMILIER DE LÉA & TUTOIEMENT)
+        // =========================================================================
+        const SOS_SCENARIOS = [
+            {
+                id: 1,
+                title: "Situation 1 – La honte et la culpabilité",
+                introLea: "Salut… J’ai trop besoin de te parler là. J’ai envoyé une photo intime à un gars en qui j’avais confiance, et il l’a balancée sans mon accord… Je sais pas quoi faire, j’ai trop honte et j’ai peur que tout le monde la voie.",
+                leaMsg: "Je regrette tellement de lui avoir envoyé cette photo… Je me sens trop bête. C’est entièrement de ma faute.",
+                choices: [
+                    {
+                        letter: "A",
+                        text: "« Je comprends que tu sois hyper mal, mais t’es pas responsable du fait qu’il ait partagé ta photo sans ton accord. Je suis là pour toi. »",
+                        correct: true,
+                        explanation: "Bonne réponse : Tu déculpabilises Léa et tu lui rappelles que celui qui est responsable, c’est uniquement la personne qui a diffusé la photo sans son accord."
+                    },
+                    {
+                        letter: "B",
+                        text: "« T’aurais dû réfléchir avant de l’envoyer. Maintenant faut assumer. »",
+                        correct: false,
+                        explanation: "Mauvaise réponse : Cette réponse culpabilise Léa et augmente sa honte. Envoyer une photo en privé ne donne jamais le droit à quelqu’un de la partager."
+                    },
+                    {
+                        letter: "C",
+                        text: "« Bof, c’est pas si grave, tout le monde fait des erreurs. »",
+                        correct: false,
+                        explanation: "Mauvaise réponse : Tu minimises ce que Léa ressent. Sa peur et sa souffrance doivent être prises au sérieux."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: "Situation 2 – La photo circule",
+                leaMsg: "Une pote vient de me dire que plein de gens ont reçu la photo… J’ai trop peur que tout le monde la voie.",
+                choices: [
+                    {
+                        letter: "A",
+                        text: "« Demande à tous ceux qui l’ont reçue de te la renvoyer pour savoir qui l’a. »",
+                        correct: false,
+                        explanation: "Mauvaise réponse : Demander à recevoir ou faire circuler la photo augmente encore sa diffusion. Il ne faut jamais demander, télécharger ni transférer l’image."
+                    },
+                    {
+                        letter: "B",
+                        text: "« On peut regarder ensemble comment signaler la photo et demander de l’aide. Surtout, ne la repartage pas. »",
+                        correct: true,
+                        explanation: "Bonne réponse : Il faut signaler le contenu sur la plateforme et demander de l’aide sans jamais faire circuler davantage la photo."
+                    },
+                    {
+                        letter: "C",
+                        text: "« Attends quelques jours, ça va sûrement se tasser tout seul. »",
+                        correct: false,
+                        explanation: "Mauvaise réponse : Attendre n’arrête pas la diffusion. Il faut agir rapidement avec l’aide d’un adulte de confiance."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                title: "Situation 3 – La peur des moqueries",
+                leaMsg: "J’ai trop la boule au ventre d’aller en cours demain… Et si tout le monde se moquait de moi ?",
+                choices: [
+                    {
+                        letter: "A",
+                        text: "« Reste chez toi le temps que tout le monde oublie. »",
+                        correct: false,
+                        explanation: "Mauvaise réponse : S’isoler chez soi n’est pas une solution et aggrave le mal-être. Léa a besoin d’être entourée et protégée."
+                    },
+                    {
+                        letter: "B",
+                        text: "« Calcule-les pas, c’est pas important. »",
+                        correct: false,
+                        explanation: "Mauvaise réponse : Cette réponse minimise sa peur et ne règle rien. Les moqueries et le harcèlement doivent être pris au sérieux."
+                    },
+                    {
+                        letter: "C",
+                        text: "« Je comprends trop ta peur. Mais reste pas toute seule avec ça, on peut aller en parler ensemble à un adulte de confiance. »",
+                        correct: true,
+                        explanation: "Bonne réponse : Tu reconnais ce qu’elle ressent et tu lui proposes un soutien concret : ne pas rester seule et en parler ensemble à un adulte de confiance."
+                    }
+                ]
+            },
+            {
+                id: 4,
+                title: "Situation 4 – Les menaces et le chantage",
+                leaMsg: "Le gars qui a partagé ma photo me menace maintenant… Il dit qu’il va en balancer d’autres si je fais pas ce qu’il veut.",
+                choices: [
+                    {
+                        letter: "A",
+                        text: "« Fais ce qu’il te demande pour éviter qu’il diffuse les autres photos. »",
+                        correct: false,
+                        explanation: "Mauvaise réponse : Céder au chantage ne garantit jamais qu’il s’arrêtera, bien au contraire. Léa ne doit pas gérer ça seule."
+                    },
+                    {
+                        letter: "B",
+                        text: "« Cède surtout pas au chantage ! Garde les messages de menace comme preuves, sans transférer les photos, et on va vite en parler à un adulte de confiance. »",
+                        correct: true,
+                        explanation: "Bonne réponse : Ne pas céder, conserver les messages de menace comme preuves (sans transférer les images) et demander vite de l’aide sont les bons réflexes."
+                    },
+                    {
+                        letter: "C",
+                        text: "« Menace-le à ton tour, ça va peut-être le calmer. »",
+                        correct: false,
+                        explanation: "Mauvaise réponse : Répondre par des menaces peut aggraver la situation. Il faut privilégier la protection, les preuves et l’aide d’un adulte."
+                    }
+                ]
+            },
+            {
+                id: 5,
+                title: "Situation 5 – Le besoin d'aide",
+                leaMsg: "Je sais même pas vers qui me tourner… J’ai trop peur d’en parler à mes parents.",
+                choices: [
+                    {
+                        letter: "A",
+                        text: "« Tu peux en parler à un adulte en qui t’as confiance : un parent, quelqu’un de ta famille ou un adulte de ton établissement (infirmière, CPE…). Tu peux aussi appeler ou écrire au 3018, c’est gratuit et anonyme. »",
+                        correct: true,
+                        explanation: "Bonne réponse : Tu lui proposes plusieurs adultes de confiance ainsi que le 3018 (numéro national gratuit et anonyme d’aide aux victimes de violences numériques)."
+                    },
+                    {
+                        letter: "B",
+                        text: "« Garde ça pour toi, faut que personne le sache. »",
+                        correct: false,
+                        explanation: "Mauvaise réponse : Garder le secret laisse Léa seule face au danger. Elle mérite d’être protégée et accompagnée."
+                    },
+                    {
+                        letter: "C",
+                        text: "« Faut que tu gères ça toute seule pour apprendre à te protéger. »",
+                        correct: false,
+                        explanation: "Mauvaise réponse : Elle n’a pas à gérer seule une atteinte à sa vie privée. Demander de l’aide est un réflexe de protection."
+                    }
+                ]
+            },
+            {
+                id: 6,
+                title: "Situation 6 – Le soutien de son amie",
+                leaMsg: "Merci de m’écouter franchement… J’avais vraiment besoin de savoir que j’étais pas toute seule.",
+                choices: [
+                    {
+                        letter: "A",
+                        text: "« Je vais raconter ton histoire aux autres pour qu’ils comprennent et te défendent. »",
+                        correct: false,
+                        explanation: "Mauvaise réponse : Raconter son histoire sans son accord ne respecte pas sa vie privée et risque d’amplifier les rumeurs."
+                    },
+                    {
+                        letter: "B",
+                        text: "« Écoute, je préfère pas trop être mêlé(e) à cette histoire. »",
+                        correct: false,
+                        explanation: "Mauvaise réponse : Cette réponse risque de renforcer son sentiment d’abandon et d’isolement."
+                    },
+                    {
+                        letter: "C",
+                        text: "« Je suis là pour toi. On va gérer ça étape par étape et chercher de l’aide ensemble. T’es pas seule. »",
+                        correct: true,
+                        explanation: "Bonne réponse : Tu lui montres une présence bienveillante et tu l’accompagnes concrètement vers de l’aide, sans lui promettre de tout résoudre seul(e)."
+                    }
+                ]
+            }
+        ];
+
+        const sosState = {
+            stepIndex: 0,
+            score: 0,
+            history: [], // { leaMsg, userMsg, choiceObj }
+            answeredCurrent: false,
+            lastChoice: null
+        };
+
+        function renderSosConversation() {
+            const chatArea = document.getElementById('sos-chat-area');
+            const summaryArea = document.getElementById('sos-final-summary');
+            chatArea.classList.remove('view-hidden');
+            summaryArea.classList.add('view-hidden');
+
+            const currentSit = SOS_SCENARIOS[sosState.stepIndex];
+            document.getElementById('sos-step-badge').textContent = `${sosState.stepIndex + 1} / ${SOS_SCENARIOS.length}`;
+            document.getElementById('sos-score-badge').textContent = `${sosState.score} pt${sosState.score > 1 ? 's' : ''}`;
+
+            const feed = document.getElementById('sos-messages-feed');
+            let html = '';
+
+            // 1. Historique des échanges déjà validés
+            sosState.history.forEach(item => {
+                if (item.introLea) {
+                    html += `
+                        <div class="self-start max-w-[84%] wa-bubble-lea px-3 py-2 text-xs leading-relaxed">
+                            <div>${item.introLea}</div>
+                            <div class="text-[9px] text-slate-400 text-right mt-0.5">16:20</div>
+                        </div>
+                    `;
+                }
+                html += `
+                    <div class="self-start max-w-[84%] wa-bubble-lea px-3 py-2 text-xs leading-relaxed">
+                        <div>${item.leaMsg}</div>
+                        <div class="text-[9px] text-slate-400 text-right mt-0.5">16:21</div>
+                    </div>
+                    <div class="self-end max-w-[84%] wa-bubble-me px-3 py-2 text-xs leading-relaxed">
+                        <div>${item.userMsg}</div>
+                        <div class="text-[9px] text-slate-500 text-right mt-0.5 flex items-center justify-end gap-1">
+                            <span>16:22</span>
+                            <i class="fa-solid fa-check-double text-[#53bdeb]"></i>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // 2. Message actuel de Léa en haut à gauche (selon blue print 2_2.png)
+            if (currentSit.introLea && !sosState.answeredCurrent) {
+                html += `
+                    <div class="animate-msg self-start max-w-[86%] wa-bubble-lea px-3 py-2 text-xs leading-relaxed">
+                        <div>${currentSit.introLea}</div>
+                        <div class="text-[9px] text-slate-400 text-right mt-0.5">16:23</div>
+                    </div>
+                `;
+            }
+
+            html += `
+                <div class="animate-msg self-start max-w-[86%] wa-bubble-lea px-3 py-2 text-xs leading-relaxed">
+                    <div class="text-[10px] font-extrabold text-[#075E54] mb-0.5">${currentSit.title}</div>
+                    <div>${currentSit.leaMsg}</div>
+                    <div class="text-[9px] text-slate-400 text-right mt-0.5">16:24</div>
+                </div>
+            `;
+
+            // 3. Soit les 3 propositions empilées à droite (blueprint 2_2), soit la bulle envoyée + explication pédagogique
+            if (!sosState.answeredCurrent) {
+                html += `
+                    <div class="mt-auto pt-2 flex flex-col items-end space-y-2 w-full">
+                        <span class="text-[10px] font-bold text-[#075E54] bg-white/80 px-2.5 py-0.5 rounded-full shadow-sm">
+                            Choisis ta réponse à droite :
+                        </span>
+                        ${currentSit.choices.map((c, idx) => `
+                            <button type="button" onclick="selectSosChoice(${idx})" class="wa-choice-btn w-[90%] text-left p-2.5 text-xs leading-snug cursor-pointer">
+                                <span class="inline-block font-black text-[#075E54] mr-1">${c.letter}.</span>
+                                <span>${c.text}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+            } else {
+                const chosen = sosState.lastChoice;
+                html += `
+                    <div class="animate-msg self-end max-w-[86%] wa-bubble-me px-3 py-2 text-xs leading-relaxed">
+                        <div>${chosen.text}</div>
+                        <div class="text-[9px] text-slate-500 text-right mt-0.5 flex items-center justify-end gap-1">
+                            <span>16:24</span>
+                            <i class="fa-solid fa-check-double text-[#53bdeb]"></i>
+                        </div>
+                    </div>
+
+                    <!-- Carte pédagogique immédiate -->
+                    <div class="animate-msg rounded-2xl p-3 text-xs leading-relaxed shadow-md border ${chosen.correct ? 'bg-emerald-50 border-emerald-500 text-emerald-950' : 'bg-amber-50 border-amber-500 text-amber-950'}">
+                        <div class="font-black mb-1 flex items-center gap-1.5 ${chosen.correct ? 'text-emerald-700' : 'text-amber-700'}">
+                            <i class="fa-solid ${chosen.correct ? 'fa-circle-check' : 'fa-triangle-exclamation'}"></i>
+                            <span>${chosen.correct ? 'Super réflexe ! (+1 point)' : 'Attention, ce message n’aide pas Léa'}</span>
+                        </div>
+                        <p class="mb-2">${chosen.explanation}</p>
+                        <button type="button" onclick="nextSosStep()" class="w-full py-2.5 rounded-xl bg-[#075E54] hover:bg-[#064e46] text-white font-extrabold text-xs uppercase tracking-wider shadow transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <span>${sosState.stepIndex < SOS_SCENARIOS.length - 1 ? 'Continuer la discussion' : 'Voir le message final de Léa'}</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                `;
+            }
+
+            feed.innerHTML = html;
+            setTimeout(() => {
+                chatArea.scrollTop = chatArea.scrollHeight;
+            }, 60);
+        }
+
+        function selectSosChoice(choiceIndex) {
+            if (sosState.answeredCurrent) return;
+            const currentSit = SOS_SCENARIOS[sosState.stepIndex];
+            const chosen = currentSit.choices[choiceIndex];
+
+            sosState.answeredCurrent = true;
+            sosState.lastChoice = chosen;
+            if (chosen.correct) {
+                sosState.score++;
+                playTone('success');
+            } else {
+                playTone('error');
+            }
+            renderSosConversation();
+        }
+
+        function nextSosStep() {
+            const currentSit = SOS_SCENARIOS[sosState.stepIndex];
+            sosState.history.push({
+                introLea: currentSit.introLea || null,
+                leaMsg: currentSit.leaMsg,
+                userMsg: sosState.lastChoice.text
+            });
+            sosState.answeredCurrent = false;
+            sosState.lastChoice = null;
+
+            const statusEl = document.getElementById('lea-status-text');
+            statusEl.textContent = 'écrit…';
+
+            if (sosState.stepIndex < SOS_SCENARIOS.length - 1) {
+                sosState.stepIndex++;
+                setTimeout(() => {
+                    statusEl.textContent = 'en ligne';
+                    playTone('msg');
+                    renderSosConversation();
+                }, 420);
+            } else {
+                // Fin des 6 situations : afficher le message final de Léa puis l'écran bilan
+                setTimeout(() => {
+                    statusEl.textContent = 'en ligne';
+                    playTone('msg');
+                    showSosFinalEnding();
+                }, 450);
+            }
+        }
+
+        function showSosFinalEnding() {
+            const chatArea = document.getElementById('sos-chat-area');
+            const feed = document.getElementById('sos-messages-feed');
+
+            let html = '';
+            sosState.history.forEach(item => {
+                if (item.introLea) {
+                    html += `<div class="self-start max-w-[84%] wa-bubble-lea px-3 py-2 text-xs leading-relaxed"><div>${item.introLea}</div></div>`;
+                }
+                html += `
+                    <div class="self-start max-w-[84%] wa-bubble-lea px-3 py-2 text-xs leading-relaxed"><div>${item.leaMsg}</div></div>
+                    <div class="self-end max-w-[84%] wa-bubble-me px-3 py-2 text-xs leading-relaxed"><div>${item.userMsg}</div></div>
+                `;
+            });
+
+            // Dernier message de Léa + réponse possible de l'ami(e)
+            html += `
+                <div class="animate-msg self-start max-w-[86%] wa-bubble-lea px-3 py-2 text-xs leading-relaxed">
+                    <div>Merci de m’avoir écoutée et de pas m’avoir jugée. Je vais aller en parler à un adulte et signaler ce qui s’est passé. Je me sens déjà moins seule. ❤️</div>
+                    <div class="text-[9px] text-slate-400 text-right mt-0.5">16:28</div>
+                </div>
+                <div class="animate-msg self-end max-w-[86%] wa-bubble-me px-3 py-2 text-xs leading-relaxed">
+                    <div>T’as trop bien fait de m’en parler. T’as pas à avoir honte et tu mérites d’être aidée. Je viens avec toi pour trouver quelqu’un de confiance.</div>
+                    <div class="text-[9px] text-slate-500 text-right mt-0.5 flex items-center justify-end gap-1">
+                        <span>16:29</span>
+                        <i class="fa-solid fa-check-double text-[#53bdeb]"></i>
+                    </div>
+                </div>
+                <div class="pt-2">
+                    <button type="button" onclick="openSosFinalSummary()" class="w-full py-3 rounded-2xl bg-[#075E54] text-white font-extrabold text-xs uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 cursor-pointer">
+                        <span>Voir ton bilan et les réflexes à retenir</span>
+                        <i class="fa-solid fa-award"></i>
+                    </button>
+                </div>
+            `;
+
+            feed.innerHTML = html;
+            setTimeout(() => {
+                chatArea.scrollTop = chatArea.scrollHeight;
+            }, 60);
+        }
+
+        function openSosFinalSummary() {
+            playTone('unlock');
+            document.getElementById('sos-chat-area').classList.add('view-hidden');
+            const summary = document.getElementById('sos-final-summary');
+            summary.classList.remove('view-hidden');
+
+            document.getElementById('sos-final-score-pill').textContent = `Ton score : ${sosState.score} / ${SOS_SCENARIOS.length} points`;
+
+            let appreciation = "";
+            if (sosState.score <= 2) {
+                appreciation = "Il reste encore quelques réflexes à découvrir pour bien soutenir ton amie sans la culpabiliser. Relis bien les conseils ci-dessous !";
+            } else if (sosState.score <= 4) {
+                appreciation = "Tu connais déjà plusieurs bons réflexes pour soutenir une victime ! Continue comme ça.";
+            } else {
+                appreciation = "Bravo ! Tu as identifié les bons réflexes : écouter, ne pas juger, ne jamais repartager et accompagner vers de l’aide.";
+            }
+            document.getElementById('sos-final-appreciation').textContent = appreciation;
+        }
+
+        function resetSosGame() {
+            playTone('click');
+            sosState.stepIndex = 0;
+            sosState.score = 0;
+            sosState.history = [];
+            sosState.answeredCurrent = false;
+            sosState.lastChoice = null;
+            renderSosConversation();
+        }
+
+        // --- INITIALISATION ---
+        window.onload = function () {
+            updateSmartphoneClock();
+            setInterval(updateSmartphoneClock, 15000);
+            startTimer();
+        };
+    </script>
+</body>
+</html>
